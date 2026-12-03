@@ -801,7 +801,26 @@ fetchData();
       +lista(V.hoy)+lista(V.ayer)
       +'<div class="mesq"><span class="chip chM" style="margin:0 8px 0 0">MES</span><span>'+MESN[V.mes_n-1]+' <b>'+V.mes+'</b></span><span>'+MESN[V.ant_n-1]+' <b>'+V.mes_ant+'</b></span></div>';
   }
-  function pintar(){ try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
+  /* Órdenes en curso desde Odoo para los montajes que la planilla no trae (S0, CNC, M6…) */
+  function pintarOrdenes(){
+    var O=OD&&OD.ordenes; if(!O) return;
+    var ms=(typeof D!=='undefined'&&D&&D.montajes)||[], enPlan={};
+    for(var i=0;i<ms.length;i++) enPlan[ms[i].code]=1;
+    var boxes=document.querySelectorAll('.fbox');
+    for(var b=0;b<boxes.length;b++){
+      var fc=boxes[b].querySelector('.fcode'); if(!fc) continue;
+      var code=''; for(var n=0;n<fc.childNodes.length;n++){ if(fc.childNodes[n].nodeType===3){ code=fc.childNodes[n].nodeValue.replace(/\s/g,''); break; } }
+      if(enPlan[code]||!O[code]||!O[code].length) continue;
+      var viejos=boxes[b].querySelectorAll('.frow2,.fempty'); for(var v=0;v<viejos.length;v++) viejos[v].parentNode.removeChild(viejos[v]);
+      var over=false;
+      for(var k=0;k<O[code].length;k++){ var o=O[code][k], bad=(o.dias||0)>3; if(bad) over=true;
+        var dv=document.createElement('div'); dv.className='frow2'+(bad?' bad':'');
+        dv.innerHTML='<span class="fcli">'+e2(String(o.cliente).slice(0,20))+'</span><span class="fnums">'+o.pct+'% · '+(o.dias==null?'?':o.dias)+'d</span>';
+        boxes[b].appendChild(dv); }
+      boxes[b].className='fbox '+(over?'over':'ok');
+    }
+  }
+  function pintar(){ try{ pintarOrdenes(); }catch(err){} try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
   function inicio(){
     var st=document.createElement('style');
     st.textContent='.od5{margin:2px 0 3px;font-size:11px;line-height:16px}.od5l{color:#a1a1aa;font-size:10px;margin-right:3px}'
