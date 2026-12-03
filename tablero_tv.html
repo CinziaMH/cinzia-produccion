@@ -244,16 +244,7 @@ function renderIndicadores(){
           + '<div class="v">'+(p.pct==null?'—':p.pct+'%')+'</div>'
           + '<div class="d">'+num(p.done,0)+'/'+num(p.plan,0)+' entreg · '+num(p.enprod,0)+' en prod · '+num(p.dias_trans,0)+'/'+num(p.dias_tot,0)+' días</div></td>';
       })()
-    + (function(){
-        var tc = taktCounts();
-        var totM = tc.verdes + tc.rojos;
-        var pctV = totM>0 ? Math.round(tc.verdes*100/totM) : null;
-        var badT = (pctV!=null && pctV < 80);   // meta: al menos 80% de los montajes en ritmo
-        return '<td class="rcell'+(badT?' alerta':'')+'" style="width:16%"><div class="k">MONTAJES vs TAKT (3d)<span class="chip chH">HOY</span></div>'
-          + '<div style="font-size:22px;font-weight:bold;margin-top:2px;color:#fff">'
-          + '<span style="color:'+(badT?'#fff':'#4ade80')+'">'+tc.verdes+' V</span> · <span style="color:'+(badT?'#fecaca':'#f87171')+'">'+tc.rojos+' R</span></div>'
-          + '<div class="d">'+(pctV==null?'verde en ritmo · rojo pasado':(pctV+'% en ritmo · meta 80%'))+'</div></td>';
-      })()
+    + taktCell()
     + dd2('PRODUCTIVIDAD', efH+'%', efA+'%', 'prom. mes '+num(D.eficiencia_mes_pct,0)+'% ('+num(D.eficiencia_mes_dias,0)+' días)', false)
     + dd2('GENTE EN HOSPITAL', hospH+' p', hospA+' p', hospMos.length?('hoy: '+esc(hospMos.join(' · '))):'', hospH>num(D.hospital_target,2))
     + (function(){
@@ -279,9 +270,25 @@ function montajeStatus(code){
   var m = null, ms = D.montajes || [];
   for (var i=0;i<ms.length;i++) if (ms[i].code===code) { m = ms[i]; break; }
   var mos = (m && m.mos) || [];
+  if (!m && window.__odOrd && window.__odOrd[code] && window.__odOrd[code].length){
+    /* montaje que la planilla no trae (S0, CNC…): órdenes en curso de Odoo */
+    var oo = window.__odOrd[code];
+    for (var k=0;k<oo.length;k++) if ((oo[k].dias||0) > 3) return 'over';
+    return 'ok';
+  }
   if (!mos.length) return '';
   for (var j=0;j<mos.length;j++) if ((mos[j].dias_en_produccion||0) > 3) return 'over';
   return 'ok';
+}
+function taktCell(){
+  var tc = taktCounts();
+  var totM = tc.verdes + tc.rojos;
+  var pctV = totM>0 ? Math.round(tc.verdes*100/totM) : null;
+  var badT = (pctV!=null && pctV < 80);   // meta: al menos 80% de los montajes en ritmo
+  return '<td id="cTakt" class="rcell'+(badT?' alerta':'')+'" style="width:16%"><div class="k">MONTAJES vs TAKT (3d)<span class="chip chH">HOY</span></div>'
+    + '<div style="font-size:22px;font-weight:bold;margin-top:2px;color:#fff">'
+    + '<span style="color:'+(badT?'#fff':'#4ade80')+'">'+tc.verdes+' V</span> · <span style="color:'+(badT?'#fecaca':'#f87171')+'">'+tc.rojos+' R</span></div>'
+    + '<div class="d">'+(pctV==null?'verde en ritmo · rojo pasado':(pctV+'% en ritmo · meta 80%'))+'</div></td>';
 }
 function taktCounts(){
   var codes = CODES_TOP.concat(CODES_BOT), verdes = 0, rojos = 0;
@@ -804,6 +811,8 @@ fetchData();
   /* Órdenes en curso desde Odoo para los montajes que la planilla no trae (S0, CNC, M6…) */
   function pintarOrdenes(){
     var O=OD&&OD.ordenes; if(!O) return;
+    window.__odOrd=O;
+    try{ var ct=document.getElementById('cTakt'); if(ct&&typeof taktCell==='function'){ var tmp=document.createElement('table'); tmp.innerHTML='<tr>'+taktCell()+'</tr>'; var nu=tmp.querySelector('td'); if(nu){ ct.className=nu.className; ct.innerHTML=nu.innerHTML; } } }catch(err){}
     var ms=(typeof D!=='undefined'&&D&&D.montajes)||[], enPlan={};
     for(var i=0;i<ms.length;i++) enPlan[ms[i].code]=1;
     var boxes=document.querySelectorAll('.fbox');
