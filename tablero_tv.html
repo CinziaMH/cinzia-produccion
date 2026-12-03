@@ -123,6 +123,8 @@ setInterval(tick,1000); tick();
 
 /* --- fetch con XHR (sin fetch/async) --- */
 function fetchData(){
+  /* Riki 03/12: mientras llega el dato nuevo (tarda ~30 s) se muestra el último guardado, así la tele no queda en blanco */
+  if (!D) { try { var c0 = localStorage.getItem('pdl_cache'); if (c0) { D = JSON.parse(c0); build(); } } catch(e){} }
   var xhr = new XMLHttpRequest();
   xhr.open('GET', DASHBOARD_URL + '&t=' + (new Date()).getTime(), true);
   xhr.timeout = 45000;
