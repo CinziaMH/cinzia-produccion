@@ -81,6 +81,11 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;color:#1f2937;fon
 .rcell:not(.alerta):not(.bad) [style*="color:#fbbf24"]{color:#b45309!important}
 .rcell:not(.alerta):not(.bad) [style*="color:#fecaca"]{color:#dc2626!important}
 .rcell.alerta [style*="color:#f87171"],.rcell.bad [style*="color:#f87171"]{color:#fff!important}.rcell.alerta [style*="color:#4ade80"],.rcell.bad [style*="color:#4ade80"]{color:#bbf7d0!important}
+/* Riki 03/12: bordes más marcados y margen de seguridad (las teles recortan los costados) */
+.reunion{border:2px solid #94a3b8}.rcell{border:2px solid #94a3b8}.rcell.bad,.rcell.alerta{border:2px solid #7f1d1d}
+.floor{border:2px solid #94a3b8}.fbox{border:2px solid #94a3b8}.fbox.ok{border-color:#16a34a}.fbox.over{border-color:#dc2626}
+.plan{border:2px solid rgba(0,0,0,.35)}
+.hdr{padding:10px 34px 5px}.alertbar{padding-left:34px;padding-right:34px}.wrap{padding:8px 30px 18px}
 /* estados */
 #loading{text-align:center;padding:80px 20px;font-size:20px;font-weight:bold;color:#71717a}
 .staleband{position:fixed;bottom:0;left:0;right:0;background:#dc2626;color:#fff;text-align:center;font-weight:bold;font-size:13px;padding:4px;display:none}
@@ -215,7 +220,7 @@ function renderIndicadores(){
     + ' &nbsp; <span class="chip chA">AYER '+_fa+' = día cerrado</span><span class="chip chH">HOY = en curso</span><span class="chip chM">MES</span></h3>'
     + '<table class="rgrid"><tr>'
     + '<td class="rcell" id="cSeg" style="width:36%"><div class="k"><span class="bn">1</span><span class="bt">SEGURIDAD</span><span class="chip chA">AYER</span></div><div class="d" style="margin-top:4px">cargando…</div></td>'
-    + '<td class="rcell" style="width:24%"><div class="k"><span class="bn">2</span><span class="bt">ASISTENCIA</span><span class="chip chH">HOY</span></div>'
+    + '<td class="rcell" id="cAsis" style="width:24%"><div class="k"><span class="bn">2</span><span class="bt">ASISTENCIA</span><span class="chip chH">HOY</span></div>'
       + '<div><span class="hvv">'+ausH+'</span> <span class="d">ausente'+(ausH==1?'':'s')+' hoy</span>'
       + ' &nbsp; <span class="chip chA" style="margin-left:0">AYER</span> <span class="avv" style="display:inline">'+ausA+'</span></div>'
       + '<div class="d">'+(ausH?ausNames.join(' · ')+(au.length>6?' · +'+(au.length-6):''):'✓ sin ausentes hoy')+'</div></td>'
@@ -319,7 +324,8 @@ function renderLayout(){
 function build(){
   $('loading').style.display = 'none';
   var ab = $('alertbar');
-  if (D.alertas && D.alertas.length) {
+  /* Riki 03/12: sin zócalo rojo de alertas */
+  if (false && D.alertas && D.alertas.length) {
     var t = [];
     for (var i=0;i<D.alertas.length;i++) t.push('• ' + (D.alertas[i].msg || D.alertas[i]));
     ab.style.display = 'block'; ab.innerHTML = esc(t.join('   '));
@@ -763,7 +769,18 @@ fetchData();
       +'<div class="odsvl">'+(l||'<div class="d">sin entregas en el período</div>')+'</div>';
     if(antes) tr.insertBefore(td, antes); else tr.appendChild(td);
   }
-  function pintar(){ try{ pintar5S(); pintarRondas(); pintarSinVoz(); pintarAccidentes(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
+  function pintarAsistencia(){
+    var cel=document.getElementById('cAsis'), A=OD&&OD.asistencia; if(!cel||!A) return;
+    var n=A.ausentes.length, l='';
+    for(var i=0;i<n;i++){ var a=A.ausentes[i];
+      l+='<div class="odas"><b>'+e2(a.nombre)+'</b>'+(a.area?' <span class="odasa">'+e2(a.area)+'</span>':'')+' <span style="color:'+(a.grave?'#f87171':'#94a3b8')+'">'+e2(a.motivo)+'</span></div>'; }
+    cel.className='rcell';
+    cel.innerHTML='<div class="k"><span class="bn">2</span><span class="bt">ASISTENCIA · PRODUCCIÓN DYFSA</span><span class="chip chH">HOY</span></div>'
+      +'<div><span class="hvv">'+n+'</span> <span class="d">de '+A.total+' ausente'+(n==1?'':'s')+' hoy</span>'
+      +' &nbsp; <span class="chip chA" style="margin-left:0">AYER</span> <span class="avv" style="display:inline">'+A.ayer+'</span></div>'
+      +(n?'<div class="odasl'+(n>4?' odas2':'')+'">'+l+'</div>':'<div style="color:#4ade80;font-size:14px;font-weight:bold">✓ Producción completa</div>');
+  }
+  function pintar(){ try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarSinVoz(); pintarAccidentes(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
   function inicio(){
     var st=document.createElement('style');
     st.textContent='.od5{margin:2px 0 3px;font-size:11px;line-height:16px}.od5l{color:#a1a1aa;font-size:10px;margin-right:3px}'
@@ -772,6 +789,8 @@ fetchData();
       +'.odsvl{margin-top:3px;column-count:2;column-gap:12px}.odsv{font-size:11px;color:#e2e8f0;white-space:nowrap;overflow:hidden;line-height:15px}'
       +'.odsvf{color:#94a3b8;margin-right:5px}.odsvc{display:inline-block;max-width:58%;overflow:hidden;vertical-align:bottom;margin-right:5px}'
       +'@media(min-width:1600px){.odsv{font-size:14px;line-height:19px}}'
+      +'.odasl{margin-top:3px}.odas2{column-count:2;column-gap:10px}.odas{font-size:13px;line-height:17px;color:#1e293b;white-space:nowrap;overflow:hidden}.odasa{background:#e2e8f0;color:#334155;border-radius:3px;padding:0 4px;font-size:10px;font-weight:bold}'
+      +'@media(min-width:1600px){.odas{font-size:17px;line-height:22px}.odasa{font-size:13px}}'
       +'.odai{margin-top:4px;font-size:12px;color:#e2e8f0}.odat{display:inline-block;color:#fff;border-radius:4px;padding:0 6px;margin-right:6px;font-size:11px;font-weight:bold}'
       +'.odrf{margin-top:3px;white-space:nowrap}.odrn{display:inline-block;width:62px;color:#fff;font-size:12px;font-weight:bold;vertical-align:middle}'
       +'.odrc{display:inline-block;width:22%;margin-right:2px;border-radius:5px;padding:2px 0;text-align:center;font-size:10px;vertical-align:middle;line-height:12px}'
