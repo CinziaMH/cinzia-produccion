@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light only">
+<meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Fallback robusto para TV: recarga completa cada 3min aunque el JS falle.
      La recarga normal la maneja el JS: 07:30 · 10:30 · 13:30 · 16:00 -->
@@ -85,7 +88,9 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;color:#1f2937;fon
 .reunion{border:2px solid #94a3b8}.rcell{border:2px solid #94a3b8}.rcell.bad,.rcell.alerta{border:2px solid #7f1d1d}
 .floor{border:2px solid #94a3b8}.fbox{border:2px solid #94a3b8}.fbox.ok{border-color:#16a34a}.fbox.over{border-color:#dc2626}
 .plan{border:2px solid rgba(0,0,0,.35)}
-.hdr{padding:10px 34px 5px}.alertbar{padding-left:34px;padding-right:34px}.wrap{padding:8px 30px 18px}
+:root{color-scheme:only light}html,body{color-scheme:only light;forced-color-adjust:none}
+.hdr{padding:14px 56px 5px}.alertbar{padding-left:56px;padding-right:56px}.wrap{padding:8px 52px 26px}
+.hdr{padding:1.6vh 3.2vw 5px}.wrap{padding:8px 3vw 2.6vh}
 /* estados */
 #loading{text-align:center;padding:80px 20px;font-size:20px;font-weight:bold;color:#71717a}
 .staleband{position:fixed;bottom:0;left:0;right:0;background:#dc2626;color:#fff;text-align:center;font-weight:bold;font-size:13px;padding:4px;display:none}
@@ -780,7 +785,23 @@ fetchData();
       +' &nbsp; <span class="chip chA" style="margin-left:0">AYER</span> <span class="avv" style="display:inline">'+A.ayer+'</span></div>'
       +(n?'<div class="odasl'+(n>4?' odas2':'')+'">'+l+'</div>':'<div style="color:#4ade80;font-size:14px;font-weight:bold">✓ Producción completa</div>');
   }
-  function pintar(){ try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarSinVoz(); pintarAccidentes(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
+  var MESN=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+  function pintarVoz(){
+    var V=OD&&OD.voz; if(!V) return;
+    var tds=document.querySelectorAll('.rcell'), cel=null;
+    for(var i=0;i<tds.length;i++){ var k=tds[i].querySelector('.k'); if(k&&/^VOZ DEL CLIENTE/.test(k.textContent||'')) cel=tds[i]; }
+    if(!cel) return;
+    function lista(L){ var h=''; for(var j=0;j<L.length&&j<3;j++) h+='<div class="odvz"><b>'+e2(L[j].cliente||'—')+'</b> · '+e2(L[j].que)+'</div>'; if(L.length>3) h+='<div class="d">+'+(L.length-3)+' más</div>'; return h; }
+    var nh=V.hoy.length, na=V.ayer.length;
+    cel.className='rcell'+(nh+na?' voza':''); cel.style.width='24%';
+    cel.innerHTML='<div class="k">VOZ DEL CLIENTE · RECLAMOS</div>'
+      +'<table style="width:100%;border-collapse:collapse"><tr>'
+      +'<td style="padding:0;vertical-align:top;width:50%"><span class="chip chH" style="margin-left:0">HOY</span><div class="hvv" style="color:'+(nh?'#f87171':'#4ade80')+'">'+nh+'</div></td>'
+      +'<td style="padding:0;vertical-align:top"><span class="chip chA" style="margin-left:0">AYER '+e2(V.ayer_dia)+'</span><div class="hvv" style="color:'+(na?'#f87171':'#4ade80')+'">'+na+'</div></td></tr></table>'
+      +lista(V.hoy)+lista(V.ayer)
+      +'<div class="mesq"><span class="chip chM" style="margin:0 8px 0 0">MES</span><span>'+MESN[V.mes_n-1]+' <b>'+V.mes+'</b></span><span>'+MESN[V.ant_n-1]+' <b>'+V.mes_ant+'</b></span></div>';
+  }
+  function pintar(){ try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
   function inicio(){
     var st=document.createElement('style');
     st.textContent='.od5{margin:2px 0 3px;font-size:11px;line-height:16px}.od5l{color:#a1a1aa;font-size:10px;margin-right:3px}'
@@ -791,6 +812,8 @@ fetchData();
       +'@media(min-width:1600px){.odsv{font-size:14px;line-height:19px}}'
       +'.odasl{margin-top:3px}.odas2{column-count:2;column-gap:10px}.odas{font-size:13px;line-height:17px;color:#1e293b;white-space:nowrap;overflow:hidden}.odasa{background:#e2e8f0;color:#334155;border-radius:3px;padding:0 4px;font-size:10px;font-weight:bold}'
       +'@media(min-width:1600px){.odas{font-size:17px;line-height:22px}.odasa{font-size:13px}}'
+      +'.odvz{font-size:11px;line-height:14px;color:#1e293b;margin-top:2px;overflow:hidden;max-height:28px}'
+      +'@media(min-width:1600px){.odvz{font-size:15px;line-height:19px;max-height:38px}}'
       +'.odai{margin-top:4px;font-size:12px;color:#e2e8f0}.odat{display:inline-block;color:#fff;border-radius:4px;padding:0 6px;margin-right:6px;font-size:11px;font-weight:bold}'
       +'.odrf{margin-top:3px;white-space:nowrap}.odrn{display:inline-block;width:62px;color:#fff;font-size:12px;font-weight:bold;vertical-align:middle}'
       +'.odrc{display:inline-block;width:22%;margin-right:2px;border-radius:5px;padding:2px 0;text-align:center;font-size:10px;vertical-align:middle;line-height:12px}'
