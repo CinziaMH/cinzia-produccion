@@ -450,7 +450,7 @@ function efMontajeMap(D){
 var LF=0.30, LUNCH0=720, LUNCH1=780, ALM=0, HASLUNCH=true;
 
 /* nave activa: ?nave=1 / 2 / all  (default 1) */
-var NAVE=((location.search.match(/[?&]nave=([12]|all)/)||[])[1]||'all');
+var NAVE='all';  /* v04/12 (Riki): arranca siempre con toda la planta, aunque el link de la tele diga ?nave=1; los botones NAVE 1 / NAVE 2 siguen andando */
 /* vista: por operario (default, como el hora a hora actual) o por montaje (?vista=montaje o ?por=mo) */
 var VMODE=(/[?&](vista=montaje|por=mo)/.test(location.search))?'mon':'op';
 /* filtro por montaje: ?montaje=M1 / M4 / all (default all) — mismo formato que horaxhora.html.
