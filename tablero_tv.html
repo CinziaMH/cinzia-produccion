@@ -829,7 +829,31 @@ fetchData();
       boxes[b].className='fbox '+(over?'over':'ok');
     }
   }
-  function pintar(){ try{ pintarOrdenes(); }catch(err){} try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
+  function pintarEntregas(){
+    var old=document.getElementById('odEntregas'); if(old) old.parentNode.removeChild(old);
+    var E=OD&&OD.entregas; if(!E||!E.filas) return;
+    var pl=document.querySelector('td.plan'); if(!pl) return;
+    var COL={ok:'#4ade80',tarde:'#f87171',atrasada:'#f87171',hoy:'#fbbf24',falta:'#94a3b8',sinfecha:'#94a3b8'};
+    var l='';
+    for(var k=0;k<E.filas.length;k++){ var f=E.filas[k], t;
+      var donde=f.montaje?(' · '+f.montaje):'';
+      if(f.estado==='ok') t='✓ a término';
+      else if(f.estado==='tarde') t='✗ '+String(f.txt).replace('fuera de término · ','tarde ');
+      else if(f.estado==='atrasada') t='✗ '+f.txt+donde;
+      else if(f.estado==='hoy') t='sale hoy'+donde;
+      else if(f.estado==='falta') t=String(f.txt).replace('faltan','en')+donde;
+      else t=(f.real?'salió '+f.real:'sin fecha'+donde);
+      l+='<div class="odsv"><span class="odsvf" style="display:inline-block;min-width:2.9em">'+(f.prog?e2(f.prog):'—')+'</span><span class="odsvc" style="max-width:46%">'+e2(String(f.cliente).slice(0,22))+'</span>'
+        +'<b style="color:'+(COL[f.estado]||'#94a3b8')+'">'+e2(t)+'</b></div>'; }
+    var mal=(E.tarde||0)+(E.atrasadas||0);
+    var td=document.createElement('td'); td.id='odEntregas'; td.className='rcell'; td.style.width='31%';
+    td.innerHTML='<div class="k">ENTREGAS PROGRAMADAS · A TÉRMINO<span class="chip chM">MES</span></div>'
+      +'<div><span class="hvv" style="color:'+(mal?'#f87171':'#4ade80')+'">'+(E.ok||0)+'/'+((E.ok||0)+(E.tarde||0)+(E.atrasadas||0))+'</span>'
+      +' <span class="d">a término de las vencidas · '+(E.atrasadas||0)+' atrasada'+(E.atrasadas==1?'':'s')+' · '+(E.tarde||0)+' fuera de término · '+(E.sin_fecha||0)+' sin fecha</span></div>'
+      +'<div class="odsvl">'+(l||'<div class="d">sin entregas programadas</div>')+'</div>';
+    if(pl.nextSibling) pl.parentNode.insertBefore(td, pl.nextSibling); else pl.parentNode.appendChild(td);
+  }
+  function pintar(){ try{ pintarOrdenes(); }catch(err){} try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); pintarEntregas(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
   function inicio(){
     var st=document.createElement('style');
     st.textContent='.od5{margin:2px 0 3px;font-size:11px;line-height:16px}.od5l{color:#a1a1aa;font-size:10px;margin-right:3px}'
