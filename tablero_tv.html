@@ -60,6 +60,9 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;color:#1f2937;fon
 .fcli{float:left;color:#1f2937;font-weight:bold;max-width:60%;overflow:hidden;white-space:nowrap}
 .fnums{float:right;color:#475569;font-weight:bold;font-size:11px}
 .frow2.bad .fnums{color:#dc2626}
+.frit{clear:both;font-size:10px;line-height:13px;color:#64748b;overflow:hidden;white-space:nowrap}
+.frit .frt{float:right}.fhoy{color:#fff;background:#E85D2C;border-radius:3px;padding:0 4px}.fsin{color:#94a3b8}
+.frow2.act .fcli{color:#0f172a}.frow2:not(.act) .fcli{color:#64748b;font-weight:normal}
 .fempty{font-size:10px;color:#a1a1aa;padding:2px 0}
 .faisle{text-align:center;font-size:10px;color:#a1a1aa;letter-spacing:3px;border-top:2px dashed #e4e4e7;border-bottom:2px dashed #e4e4e7;padding:2px 0;margin:5px 0}
 /* ===== Tema claro de los indicadores (Riki 03/12/2026): sin fondo oscuro. Las alertas quedan en rojo pleno. ===== */
@@ -98,7 +101,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;color:#1f2937;fon
 @media (min-width:1600px){
   body{font-size:19px}
   .hvv{font-size:44px}.avv{font-size:26px}
-  .fcode{font-size:24px}.frow2{font-size:16px}.fnums{font-size:15px}
+  .fcode{font-size:24px}.frow2{font-size:16px}.fnums{font-size:15px}.frit{font-size:13px;line-height:17px}
   .clock{font-size:36px}
 }
 </style>
@@ -300,6 +303,15 @@ function taktCounts(){
   return { verdes: verdes, rojos: rojos };
 }
 
+/* segunda línea de cada orden: si se trabajó HOY, cuánto avanzó hoy y a qué ritmo viene (meta = 100% / takt) */
+function ritmoLinea(activa, hoyPct, pct, dias){
+  var meta = Math.round(100 / ((D && D.takt_dias) || 3));
+  var rit = (dias==null) ? null : Math.round(pct / Math.max(dias, 1));
+  var cr = rit==null ? '#64748b' : (rit >= meta ? '#16a34a' : '#dc2626');
+  return '<div class="frit'+(activa?' on':'')+'">'
+    + (activa ? '<b class="fhoy">▶ HOY +'+(hoyPct||0)+'%</b>' : '<span class="fsin">sin trabajo hoy</span>')
+    + '<span class="frt">ritmo <b style="color:'+cr+'">'+(rit==null?'?':rit)+'%/día</b></span></div>';
+}
 function boxFor(code){
   var m = null, ms = D.montajes || [];
   for (var i=0;i<ms.length;i++) if (ms[i].code===code) { m = ms[i]; break; }
@@ -312,7 +324,8 @@ function boxFor(code){
     if (bad) overN++;
     var pct = (mo.total>0 ? Math.round((mo.terminadas||0)*100/mo.total) : 0);
     var cli = String(mo.producto||mo.prod||mo.mo||'').replace(/^s?\d+\s*-?\s*/i,'') || '—';
-    rows += '<div class="frow2'+(bad?' bad':'')+'"><span class="fcli">'+esc(cli.slice(0,20))+'</span><span class="fnums">'+pct+'% · '+(d==null?'?':d)+'d</span></div>';
+    rows += '<div class="frow2'+(bad?' bad':'')+(mo.actividad_hoy?' act':'')+'"><span class="fcli">'+esc(cli.slice(0,20))+'</span><span class="fnums">'+pct+'% · '+(d==null?'?':d)+'d</span>'
+          + ritmoLinea(!!mo.actividad_hoy, mo.avance_dia_pct, pct, d)+'</div>';
   }
   if (!rows) rows = '<div class="fempty">sin órdenes</div>';
   var s5 = '';
@@ -823,8 +836,9 @@ fetchData();
       var viejos=boxes[b].querySelectorAll('.frow2,.fempty'); for(var v=0;v<viejos.length;v++) viejos[v].parentNode.removeChild(viejos[v]);
       var over=false;
       for(var k=0;k<O[code].length;k++){ var o=O[code][k], bad=(o.dias||0)>3; if(bad) over=true;
-        var dv=document.createElement('div'); dv.className='frow2'+(bad?' bad':'');
-        dv.innerHTML='<span class="fcli">'+e2(String(o.cliente).slice(0,20))+'</span><span class="fnums">'+o.pct+'% · '+(o.dias==null?'?':o.dias)+'d</span>';
+        var dv=document.createElement('div'); dv.className='frow2'+(bad?' bad':'')+(o.activa?' act':'');
+        dv.innerHTML='<span class="fcli">'+e2(String(o.cliente).slice(0,20))+'</span><span class="fnums">'+o.pct+'% · '+(o.dias==null?'?':o.dias)+'d</span>'
+          +((o.activa!==undefined&&typeof ritmoLinea==='function')?ritmoLinea(!!o.activa,o.hoy,o.pct,o.dias):'');
         boxes[b].appendChild(dv); }
       boxes[b].className='fbox '+(over?'over':'ok');
     }
