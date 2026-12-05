@@ -257,6 +257,29 @@ body.bigrows .pb{white-space:normal;line-height:1.15;background:#42546f;border-c
 .empty{color:#64748b}
 .spin{border-color:#cbd5e1;border-top-color:#EA580C}
 .v.g{color:#15803d}.v.r{color:#b91c1c}
+.hdr .mbtn[data-mont="M4"]{min-width:64px}
+#taktbar{flex-wrap:nowrap;background:#f1f5f9;border-top:3px solid #E85D2C;height:69px;box-sizing:border-box;overflow:hidden}
+#taktbar .tk{background:#fff;border:2px solid #cbd5e1}
+#taktbar .tk .t,#taktbar .tk .s{color:#334155}
+#taktbar .tk.obj{flex:0 0 auto}
+#taktbar .tkvia{flex:1 1 auto;min-width:0;overflow:hidden;position:relative}
+#taktbar .tkrun{display:flex;gap:8px;height:100%;width:max-content}
+#taktbar .tkgap{flex:0 0 32px}
+#taktbar .tkrun.corre{-webkit-animation:tkcorre 60s linear infinite;animation:tkcorre 60s linear infinite}
+@-webkit-keyframes tkcorre{from{-webkit-transform:translateX(0)}to{-webkit-transform:translateX(-50%)}}
+@keyframes tkcorre{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#taktbar .tk.ord{flex:0 0 auto;width:330px;gap:0;padding:2px 10px 5px;position:relative;overflow:hidden;box-sizing:border-box}
+#taktbar .tk.ord .t{font-size:12px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+#taktbar .tk.ord .v{font-size:16px;line-height:1.15}
+#taktbar .tk.ord .s{font-size:12px;line-height:1.25}
+#taktbar .tline{position:absolute;left:0;right:0;bottom:0;height:4px;background:#e2e8f0}
+#taktbar .tline i{display:block;height:100%}
+#taktbar .tline em{position:absolute;top:-2px;bottom:0;width:2px;background:#0f172a}
+#taktbar .mp{color:#fff;border-radius:5px;padding:0 6px;margin-right:2px}
+#taktbar .hoy{color:#fff;background:#E85D2C;border-radius:4px;padding:0 5px;font-size:10px}
+#taktbar .nohoy{color:#94a3b8;font-weight:700;font-size:10px}
+body.montmode #taktbar{height:69px}
+body.montmode #taktbar .tk.ord .t{font-size:12px}body.montmode #taktbar .tk.ord .v{font-size:15px}body.montmode #taktbar .tk.ord .s{font-size:12px}
 </style>
 </head>
 <body>
@@ -278,7 +301,7 @@ body.bigrows .pb{white-space:normal;line-height:1.15;background:#42546f;border-c
 </div>
 <div class="navsel">
   <span class="navbtn mbtn" data-mont="M1" onclick="setMont('M1')">M1</span>
-  <span class="navbtn mbtn" data-mont="M4" onclick="setMont('M4')">M4</span>
+  <span class="navbtn mbtn" data-mont="M4" onclick="setMont('M4')">M4+M5</span>
   <span class="navbtn mbtn" data-mont="QC" onclick="setMont('QC')">QC</span>
   <span class="navbtn mbtn" data-mont="all" onclick="setMont('all')">TODOS</span>
 </div>
@@ -457,6 +480,11 @@ var VMODE=(/[?&](vista=montaje|por=mo)/.test(location.search))?'mon':'op';
    Acepta cualquier código (M0-M6, S1-S7, QC, HOSP). Al elegir un montaje se salta a su nave. */
 var MONT=(((location.search.match(/[?&]montaje=([A-Za-z0-9]+)/)||[])[1]||'all')).toUpperCase();
 if(MONT==='ALL') MONT='all';
+/* v05/12 (Riki): filtros que juntan montajes. ?montaje=M4 muestra Montaje 4 y Montaje 5. */
+var GRUPO_MONT={M4:['M4','M5']};
+function montsDe(m){ return GRUPO_MONT[m]||[m]; }
+function enMont(c){ return montsDe(MONT).indexOf(String(c||'').toUpperCase())>=0; }
+function nomMont(m){ return montsDe(m).join(' + ')+' · '+montsDe(m).map(function(x){return NOMS[x]||x;}).join(' / '); }
 if(MONT!=='all') NAVE=naveOf(MONT);
 /* margen de seguridad anti-overscan de TV: ?safe=N (% de cada lado, default 3, 0 = sin margen) */
 var SAFE=parseFloat((location.search.match(/[?&]safe=([0-9.]+)/)||[])[1]);
@@ -688,7 +716,7 @@ function render(D){
 
   var HIST=!!D.hist;
   document.getElementById('reloj').textContent = D.hora;
-  var navtxt = MONT!=='all' ? ('SOLO '+MONT+' · '+(NOMS[MONT]||MONT)) : (NAVE==='all'?'TODAS LAS NAVES':('NAVE '+NAVE));
+  var navtxt = MONT!=='all' ? ('SOLO '+nomMont(MONT)) : (NAVE==='all'?'TODAS LAS NAVES':('NAVE '+NAVE));
   document.getElementById('h1t').textContent='HORA A HORA · '+navtxt;
   document.title='Cinzia · Hora a Hora · '+navtxt;
   document.getElementById('sub').textContent = D.fecha+' · jornada '+(D.sab?'8–13':'8:10–12 / 13–17')+(D.congelado?' · plan 7:45':'')+' · refresca c/3 min';
@@ -696,7 +724,7 @@ function render(D){
   var nowM0=toMin(D.hora);
   var GRUPOS=(D.grupos||[]).filter(function(g){
     var gc=String(g.code).toUpperCase(); if(gc==='OTROS') gc='QC'; /* OTROS se junta con QC */
-    if(MONT!=='all' && gc!==MONT) return false;
+    if(MONT!=='all' && !enMont(gc)) return false;
     if(NAVE==='all') return true;
     var nv=NAVE_DE[gc]||'2';
     return nv===NAVE;
@@ -763,7 +791,7 @@ function render(D){
     var bySec={}; D.operarios.forEach(function(o){if(excluido(o.nom))return;var sc=sectorDe(o);(bySec[sc]=bySec[sc]||[]).push(o)});
     var secs=ORDEN.filter(function(c){return bySec[c]}).concat(Object.keys(bySec).filter(function(c){return ORDEN.indexOf(c)<0}));
     secs=secs.filter(function(c){ return NAVE==='all' || naveOf(c)===NAVE; });
-    if(MONT!=='all') secs=secs.filter(function(c){ return String(c).toUpperCase()===MONT; });
+    if(MONT!=='all') secs=secs.filter(function(c){ return enMont(c); });
     if(!secs.length){ h+='<div class="empty">Sin operarios hoy en '+(MONT!=='all'?esc(MONT)+' · '+esc(NOMS[MONT]||MONT):(NAVE==='all'?'ninguna nave':'la Nave '+NAVE))+'</div>'; }
     secs.forEach(function(code){
       var lst=bySec[code]; lst.sort(function(a,b){if(!!a.sin_tarea!==!!b.sin_tarea)return a.sin_tarea?-1:1;return a.nom<b.nom?-1:1});
@@ -928,7 +956,7 @@ function efVisible(D){
   D.operarios.forEach(function(o){
     if(excluido(o.nom)) return;
     var sc=String(sectorDe(o)||'').toUpperCase(); if(!sc) return;
-    if(MONT!=='all'){ if(sc!==MONT) return; }
+    if(MONT!=='all'){ if(!enMont(sc)) return; }
     else if(NAVE!=='all' && naveOf(sc)!==NAVE) return;
     prodAcum(acc,o.nom,o.real);
   });
@@ -958,48 +986,46 @@ function pintaS5(D){
    (lo manda el backend cuando esté; hasta entonces el zócalo queda oculto). */
 function _fmtDia(s){ if(!s) return '—'; var p=String(s).split('-'); return p.length===3 ? (p[2]+'/'+p[1]) : String(s); }
 function pintaTakt(D){
+  /* v05/12 (Riki): zócalo con TODAS las órdenes en proceso de los montajes del filtro (abiertas y empezadas, se
+     trabajen hoy o no): días de takt que lleva, eficiencia de minutos (estándar ganado / real cargado) y si viene
+     en ritmo del takt de 3 días. Avance = minutos estándar ganados / minutos estándar de la orden. */
   var bar=document.getElementById('taktbar'); if(!bar) return;
   var tk=(D&&D.takt)||null;
-  if(MONT==='all' || !tk || !tk[MONT]){ bar.style.display='none'; return; }
-  var s=tk[MONT], objD=+((s.cur&&s.cur.dias_obj)||tk.dias||3);
+  if(MONT==='all' || !tk){ bar.style.display='none'; return; }
+  var objD=+(tk.dias||3), EF=(D&&D.takt_ef)||{}, CL=(D&&D.clientes)||{};
+  var hoyMo={}; (D.grupos||[]).forEach(function(g){ (g.mos||[]).forEach(function(m){ if(m.real&&m.real.length) hoyMo[m.mo]=1; }); });
+  var h0='<div class="tk obj"><span class="t">OBJETIVO TAKT</span><span class="v">'+objD+' días</span><span class="s">≈ '+Math.round(100/objD)+'% avance/día</span></div>';
   var h='';
-  h+='<div class="tk obj"><span class="t">OBJETIVO TAKT</span><span class="v">'+(tk.dias||3)+' días</span><span class="s">≈ '+Math.round(100/(tk.dias||3))+'% avance/día</span></div>';
-  var p=s.prev;
-  if(p){
-    var pOk=(+p.dias)<=(tk.dias||3);
-    h+='<div class="tk prev" style="border-color:'+(pOk?'#22c55e':'#ef4444')+'"><span class="t">✔ ORDEN ANTERIOR</span><span class="v">'+esc(p.mo||'')+(p.prod?(' · '+esc(p.prod)):'')+'</span><span class="s '+(pOk?'okc':'koc')+'">salió en '+p.dias+' día'+(p.dias==1?'':'s')+' '+(pOk?'✓ en takt':'✗ (+'+((+p.dias)-(tk.dias||3))+' vs takt)')+'</span></div>';
-  } else {
-    h+='<div class="tk prev"><span class="t">✔ ORDEN ANTERIOR</span><span class="v">—</span></div>';
+  montsDe(MONT).forEach(function(code){
+    var s=tk[code]; if(!s) return;
+    var acts=(s.acts||[]);
+    var pill='<b class="mp" style="background:'+(COLORS[code]||'#666')+'">'+esc(code)+'</b>';
+    if(!acts.length){ h+='<div class="tk ord"><span class="t">'+pill+' sin órdenes en proceso</span></div>'; return; }
+    acts.forEach(function(a){
+      var e=EF[a.mo]||null, dia=+a.dia||1;
+      var av=(e&&e.std_total>0)?Math.min(100,Math.round(e.ganado*100/e.std_total)):(a.avance==null?0:+a.avance);
+      var esp=Math.min(100,Math.round(Math.min(dia,objD)*100/objD));
+      var pasado=dia>objD, enRitmo=!pasado && av>=esp-8;
+      var col=pasado?'#dc2626':(enRitmo?'#16a34a':'#ea580c');
+      var veredicto=pasado?('✗ PASADO +'+(dia-objD)+' d'):(enRitmo?'✓ EN RITMO':'⚠ FUERA DE RITMO');
+      var ef=(e&&e.ef!=null)?e.ef:null, efc=ef==null?'#64748b':(ef>=80?'#15803d':(ef>=70?'#c2410c':'#b91c1c'));
+      var cli=String((e&&e.cliente)||CL[a.mo]||'').replace(/^(\(\d+\)|S\d+)\s*/i,'').slice(0,16);
+      h+='<div class="tk ord" style="border-color:'+col+'">'
+        +'<span class="t">'+pill+' '+esc(a.mo)+' · '+esc(cli)+(hoyMo[a.mo]?' <b class="hoy">▶ HOY</b>':' <span class="nohoy">sin trabajo hoy</span>')+'</span>'
+        +'<span class="v" style="color:'+col+'">día '+dia+'/'+objD+' · '+veredicto+'</span>'
+        +'<span class="s">avance <b>'+av+'%</b> (esp. '+esp+'%) · efic. <b style="color:'+efc+'">'+(ef==null?'—':(ef>100?'+100%':ef+'%'))+'</b></span>'
+        +'<div class="tline"><i style="width:'+av+'%;background:'+col+'"></i><em style="left:'+esp+'%"></em></div>'
+        +'</div>';
+    });
+  });
+  bar.innerHTML=h0+'<div class="tkvia"><div class="tkrun">'+h+'</div></div>'; bar.style.display='flex';
+  /* cinta: si las tarjetas no entran en una fila, se duplican y pasan de derecha a izquierda */
+  var via=bar.querySelector('.tkvia'), run=bar.querySelector('.tkrun');
+  if(run.scrollWidth>via.clientWidth+4){
+    var w=run.scrollWidth; run.innerHTML=h+'<span class="tkgap"></span>'+h+'<span class="tkgap"></span>';
+    var dur=Math.max(20,Math.round((w+40)/45));
+    run.className='tkrun corre'; run.style.animationDuration=dur+'s'; run.style.webkitAnimationDuration=dur+'s';
   }
-  var c=s.cur;
-  var acts=(s.acts&&s.acts.length)?s.acts:null;
-  if(c){
-    var dia=+c.dia||1, av=(c.avance==null?null:+c.avance);
-    var esp=Math.min(100,Math.round(Math.min(dia,objD)*100/objD));
-    var pasado=dia>objD;
-    var enRitmo=(av!=null)&&(av>=esp-8);
-    var cls=pasado?'koc':(enRitmo?'okc':'rkc');
-    var bcol=pasado?'#ef4444':(enRitmo?'#22c55e':'#f97316');
-    var msg=pasado?('✗ PASADO DE TAKT (+'+(dia-objD)+' día'+((dia-objD)==1?'':'s')+')'):(enRitmo?'✓ viene en takt':'⚠ EN RIESGO — a este ritmo no llega');
-    h+='<div class="tk cur" style="border-color:'+bcol+'"><span class="t">▶ EN CURSO — '+esc(c.mo||'')+(c.prod?(' · '+esc(c.prod)):'')+' · día '+dia+' de '+objD+'</span>'
-      +'<span class="v '+cls+'">'+(av==null?msg:(msg+' — avance '+av+'% · esperado '+esp+'%'))+'</span>'
-      +'<div class="tbar"><i style="width:'+Math.min(av==null?0:av,100)+'%;background:'+bcol+'"></i><em style="left:'+esp+'%"></em></div>'
-      +(acts&&acts.length>1?('<span class="s">activas en el montaje: '+acts.map(function(x){return esc(x.mo)+' <b>d'+(+x.dia||1)+'</b>'+(x.avance!=null?(' '+x.avance+'%'):'')}).join(' · ')+'</span>'):'')
-      +'</div>';
-  } else {
-    h+='<div class="tk cur"><span class="t">▶ EN CURSO</span><span class="v">sin orden en el montaje</span></div>';
-  }
-  var n=s.next;
-  if(n){
-    var hoy=(D&&D.fecha)||'';
-    var atras=(!n.started && n.ini && hoy && String(n.ini)<String(hoy));
-    h+='<div class="tk next" style="border-color:'+(atras?'#ef4444':'#38bdf8')+'"><span class="t">⏭ PRÓXIMA ORDEN</span>'
-      +'<span class="v">'+esc(n.mo||'')+(n.prod?(' · '+esc(n.prod)):'')+(atras?' <span class="koc" style="font-size:12px">⚠ NO ARRANCÓ</span>':'')+'</span>'
-      +'<span class="s'+(atras?' koc':'')+'">'+(atras?('debía arrancar '+_fmtDia(n.ini)):('inicio '+_fmtDia(n.ini)))+(n.fin?(' · fin prog. '+_fmtDia(n.fin)):'')+'</span></div>';
-  } else {
-    h+='<div class="tk next"><span class="t">⏭ PRÓXIMA ORDEN</span><span class="v">—</span><span class="s">cargar en SECUENCIA_TAKT</span></div>';
-  }
-  bar.innerHTML=h; bar.style.display='flex';
 }
 function refreshHeaderKPIs(){ pintaEfBox('efHoyBox','efHoyN',efVisible(LASTD)); pintaEfBox('efAyerBox','efAyerN',efVisible(LASTA)); pintaS5(LASTD); try{ pintaTakt(LASTD); }catch(e){} }
 function cargarAyer(){
