@@ -867,7 +867,19 @@ fetchData();
       +'<div class="odsvl">'+(l||'<div class="d">sin entregas programadas</div>')+'</div>';
     if(pl.nextSibling) pl.parentNode.insertBefore(td, pl.nextSibling); else pl.parentNode.appendChild(td);
   }
-  function pintar(){ try{ pintarOrdenes(); }catch(err){} try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); pintarEntregas(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
+  // Cumplimiento del plan del mes desde Odoo (Riki 05/12/2026: la planilla de seguimiento queda solo lectura)
+  function pintarPlan(){
+    var p=OD&&OD.plan_mes; if(!p) return;
+    var td=document.querySelector('td.plan'); if(!td) return;
+    var bg={verde:'#16a34a',amarillo:'#d97706',rojo:'#dc2626',gris:'#475569'}[p.color||'gris']||'#475569';
+    td.style.background=bg;
+    td.innerHTML='<div class="k">CUMPLIMIENTO PLAN · '+e2(String(p.mes||'').toUpperCase())+'<span class="chip chM">MES</span></div>'
+      +'<div class="v">'+(p.pct==null?'—':p.pct+'%')+'</div>'
+      +'<div class="d">'+p.done+'/'+p.plan+' entreg · '+p.enprod+' en prod · esperado '+p.esperado+' · '+p.dias_trans+'/'+p.dias_tot+' días'
+      +(p.sin_venta?' · <b>+'+p.sin_venta+' sin venta</b>':'')+'</div>';
+    td.setAttribute('data-fuente','odoo');
+  }
+  function pintar(){ try{ pintarOrdenes(); }catch(err){} try{ pintarPlan(); }catch(err){} try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); pintarEntregas(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
   function inicio(){
     var st=document.createElement('style');
     st.textContent='.od5{margin:2px 0 3px;font-size:11px;line-height:16px}.od5l{color:#a1a1aa;font-size:10px;margin-right:3px}'
