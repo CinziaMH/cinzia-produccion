@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EA580C">
+<title>Cinzia · Pie de línea (celular)</title>
+<!-- Tablero de pie de línea para el celular (pedido de Riki 08/12/2026). Lee solo de gpro (Odoo), sin la planilla:
+     /planta/tv/datos?movil=1 (seguridad, asistencia, 5S, calidad, plan del mes, entregas, eficiencia, hospital, no calidad)
+     y /planta/tv/hxh (montajes vs takt). Mismo orden que la reunión de las 11. Se actualiza solo cada 2 minutos. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f4f5;color:#1f2937;font-size:15px;-webkit-text-size-adjust:100%}
+.hdr{position:sticky;top:0;z-index:5;background:#EA580C;color:#fff;padding:10px 14px calc(10px) 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.hdr .t{font-weight:800;font-size:17px;line-height:1.1}.hdr .s{font-size:12px;opacity:.9}
+.hdr .r{margin-left:auto;text-align:right}.hdr .h{font-size:22px;font-weight:800;line-height:1}
+.hdr button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:6px 9px;font-size:16px;margin-left:8px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:52px;z-index:4;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;text-decoration:none;color:#374151;background:#f3f4f6;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600}
+.wrap{padding:10px 10px 30px;max-width:640px;margin:0 auto}
+.sec{margin:14px 0 6px;display:flex;align-items:center;gap:8px;scroll-margin-top:110px}
+.sec .n{width:24px;height:24px;border-radius:50%;background:#EA580C;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.sec .tt{font-weight:800;font-size:14px;letter-spacing:.06em;color:#374151}
+.card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06);border:1px solid #eee}
+.card.alerta{border:2px solid #dc2626;background:#fef2f2}
+.k{font-size:12px;font-weight:700;color:#6b7280;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;letter-spacing:.04em}
+.cA{background:#dbeafe;color:#1d4ed8}.cH{background:#ffedd5;color:#c2410c}.cM{background:#e5e7eb;color:#374151}
+.big{font-size:34px;font-weight:800;line-height:1.05;margin-top:4px}
+.mid{font-size:22px;font-weight:800}
+.d{font-size:13px;color:#6b7280;margin-top:3px;line-height:1.35}
+.row{display:flex;gap:8px}.row>.card{flex:1;min-width:0}
+.ok{color:#16a34a}.wa{color:#d97706}.ko{color:#dc2626}.mu{color:#6b7280}
+.lst{margin-top:8px;border-top:1px solid #f1f1f1}
+.li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f4f4f5;font-size:14px}
+.li:last-child{border-bottom:0}
+.li .a{font-weight:700;min-width:46px;font-variant-numeric:tabular-nums}
+.li .b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .c{font-size:12.5px;font-weight:700;white-space:nowrap}
+.bar{height:7px;border-radius:4px;background:#e5e7eb;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%}
+.cajas{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.caja{flex:1;min-width:58px;border-radius:8px;padding:5px 4px;text-align:center;font-size:11px;line-height:1.2}
+.caja b{display:block;font-size:13px}
+.s5{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.s5 div{border-radius:8px;padding:6px 7px;font-size:12px;font-weight:700;border:1px solid #e5e7eb}
+.s5 small{display:block;font-weight:400;color:#6b7280;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan{color:#fff;border:0}
+.plan .k{color:rgba(255,255,255,.85)}.plan .d{color:rgba(255,255,255,.9)}
+.plan .lst{border-top-color:rgba(255,255,255,.25)}.plan .li{border-bottom-color:rgba(255,255,255,.15)}
+.mon{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f4f4f5}
+.mon:last-child{border-bottom:0}
+.mon .cod{width:44px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:0 0 auto}
+.mon .inf{flex:1;min-width:0}.mon .inf b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mon .inf span{font-size:12px;color:#6b7280}
+.mon .dia{text-align:right;font-weight:800;font-size:15px;white-space:nowrap}.mon .dia small{display:block;font-size:11px;font-weight:600;color:#6b7280}
+.est{font-size:12px;color:#6b7280;text-align:center;margin-top:14px}
+.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:10px;padding:10px;margin:10px 0;font-size:13px}
+</style></head>
+<body>
+<div class="hdr"><div><div class="t">Cinzia · Pie de línea</div><div class="s" id="fecha">—</div></div>
+<div class="r"><div class="h" id="hora">--:--</div><div class="s" id="act">cargando…</div></div><button id="btnR" aria-label="Actualizar">↻</button></div>
+<div class="nav"><a href="#s1">1 Seguridad</a><a href="#s2">2 Asistencia</a><a href="#s3">3 5S</a><a href="#s4">4 Calidad</a><a href="#s5">5 Producción</a><a href="#s6">Montajes</a></div>
+<div class="wrap" id="app"><div class="est">Cargando datos de Odoo…</div></div>
+<script>
+var CLAVE = "NLJaUZvee7Ie_PPX4-EdKrGS";
+var BASE = "https://gpro.com.ar/planta/tv/";
+var LOCAL = /[?&]local=1/.test(location.search);
+var DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+var COL_MON = {M0:"#993C1D",S0:"#7c3aed",S1:"#2563eb",M1:"#0e7490",S2:"#0891b2",M2:"#059669",M3:"#16a34a",S4:"#65a30d",M4:"#ca8a04",M5:"#d97706",S5:"#ea580c",S6:"#dc2626",M6:"#be185d",S7:"#9333ea",M7:"#4f46e5",QC:"#334155",CNC:"#475569"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function n(v,d){return (v==null||v===""||isNaN(v))?d:v;}
+function nom(s){s=String(s||"").replace(/\s+cuit.*$/i,"").trim();return s.split(/\s+/).slice(0,2).join(" ");}
+function sec(id,num,t){return '<div class="sec" id="'+id+'"><span class="n">'+num+'</span><span class="tt">'+t+'</span></div>';}
+function pedir(url){return fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();});}
+function reloj(){var d=new Date();document.getElementById("hora").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  document.getElementById("fecha").textContent=DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()];}
+
+function pSeguridad(a){
+  if(!a) return '<div class="card mu">Sin datos de accidentes.</div>';
+  var items=(a.items||[]), mal=items.length>0;
+  var h='<div class="card'+(mal?' alerta':'')+'"><div class="k">Seguridad <span class="chip cA">AYER '+esc(a.dia||"")+'</span></div>'
+   +'<div class="row" style="margin-top:4px"><div style="flex:1"><div class="big '+(n(a.dias_sin,0)>=30?'ok':(n(a.dias_sin,0)>=7?'wa':'ko'))+'">'+n(a.dias_sin,"—")+'</div><div class="d">días sin accidentes</div></div>'
+   +'<div style="flex:1"><div class="big '+(n(a.mes,0)?'ko':'ok')+'">'+n(a.mes,0)+'</div><div class="d">accidentes en el mes <span class="chip cM">MES</span></div></div></div>';
+  if(items.length){h+='<div class="lst">';items.forEach(function(i){h+='<div class="li" style="display:block"><b class="ko">'+esc(i.tipo_txt||"Accidente")+'</b> · '+esc(i.fecha||"")+' · '+esc(i.lugar||"")+'<div class="d" style="margin:0">'+esc(i.que||"")+'</div></div>';});h+='</div>';}
+  else h+='<div class="d">✓ Ningún accidente ayer.</div>';
+  return h+'</div>';
+}
+function pAsistencia(s){
+  if(!s) return '<div class="card mu">Sin datos de asistencia.</div>';
+  var au=s.ausentes||[];
+  var h='<div class="card'+(au.length>3?' alerta':'')+'"><div class="k">Asistencia <span class="chip cH">HOY</span></div>'
+   +'<div class="row" style="margin-top:4px;align-items:flex-end"><div style="flex:1"><div class="big '+(au.length?'ko':'ok')+'">'+au.length+'</div><div class="d">ausente'+(au.length==1?'':'s')+' hoy de '+n(s.total,"—")+'</div></div>'
+   +'<div style="flex:1"><div class="mid">'+n(s.ayer,"—")+'</div><div class="d">ausentes ayer <span class="chip cA">'+esc(s.ayer_dia||"")+'</span></div></div></div>';
+  if(au.length){h+='<div class="lst">';au.forEach(function(x){var nm=(typeof x==="string")?x:(x.nombre||x.name||"");var et=(typeof x==="string")?"":((x.area?x.area+' · ':'')+(x.motivo||x.estado||""));
+    h+='<div class="li"><span class="b">'+esc(nm)+'</span><span class="c mu">'+esc(et)+'</span></div>';});h+='</div>';}
+  else h+='<div class="d">✓ Sin ausentes cargados hoy.</div>';
+  return h+'</div>';
+}
+function p5S(c){
+  if(!c||!c.resumen) return '<div class="card mu">Sin tour 5S.</div>';
+  var r=c.resumen, pm=c.por_montaje||{}, falta=r.sin>0&&c.es_hoy;
+  var h='<div class="card'+(r.rojos>0?' alerta':'')+'"><div class="k">Tour 5S <span class="chip '+(c.es_hoy?'cH">HOY':'cA">'+esc(c.dia))+'</span> '+(c.hora?'<span class="mu" style="text-transform:none">'+esc(c.hora)+'</span>':'')+'</div>'
+   +'<div class="row" style="margin-top:6px;text-align:center"><div style="flex:1"><div class="mid ok">'+n(r.ok,0)+'</div><div class="d">puestos OK</div></div>'
+   +'<div style="flex:1"><div class="mid ko">'+n(r.rojos,0)+'</div><div class="d">con rojos</div></div>'
+   +'<div style="flex:1"><div class="mid" style="color:#2563eb">'+n(r.corr,0)+'</div><div class="d">corregidos</div></div>'
+   +'<div style="flex:1"><div class="mid mu">'+n(r.sin,0)+'</div><div class="d">sin relevar</div></div></div><div class="s5">';
+  Object.keys(pm).forEach(function(k){var m=pm[k];if(k==="M4YM5")return;var cls=/sin recorrer/i.test(m.estado||"")?"sin":(m.clase==="ok"?(/corregid/.test(m.estado||"")?"corr":"ok"):"mal");m={clase:cls,estado:m.estado};var bg={ok:"#f0fdf4",mal:"#fef2f2",corr:"#eff6ff",sin:"#f9fafb"}[m.clase]||"#fff";var co={ok:"#16a34a",mal:"#dc2626",corr:"#2563eb"}[m.clase]||"#6b7280";
+    h+='<div style="background:'+bg+';border-color:'+co+'33"><span style="color:'+co+'">'+esc(k)+'</span><small>'+esc(m.estado||"")+'</small></div>';});
+  return h+'</div></div>';
+}
+function cajasRonda(rd){
+  if(!rd||!rd.filas||!rd.filas.length) return '<div class="d">Sin rondas.</div>';
+  var COL={v:["#16a34a","#fff"],a:["#f59e0b","#fff"],r:["#dc2626","#fff"],g:["#e5e7eb","#6b7280"],c:["#fff","#B4461F"]};
+  var h="";rd.filas.forEach(function(f){h+='<div style="margin-top:8px"><b style="font-size:13px">'+esc(f.nombre)+'</b><div class="cajas">';
+    (f.cajas||[]).forEach(function(c){var col=COL[c.color]||COL.g;h+='<div class="caja" style="background:'+col[0]+';color:'+col[1]+(c.color==="c"?';border:2px solid #E85D2C':'')+'"><b>'+esc(c.hora)+'</b>'+esc(c.sub||"")+(c.ng?'<br>'+c.ng+' NG':'')+'</div>';});
+    h+='</div></div>';});return h;
+}
+function pCalidad(v,sv,pr,rh,ra){
+  var h='', vh=(v&&v.hoy)||[], va=(v&&v.ayer)||[];
+  h+='<div class="card'+((vh.length||va.length)?' alerta':'')+'"><div class="k">Voz del cliente (reclamos)</div><div class="row" style="margin-top:4px;text-align:center">'
+   +'<div style="flex:1"><div class="mid '+(vh.length?'ko':'ok')+'">'+vh.length+'</div><div class="d"><span class="chip cH">HOY</span></div></div>'
+   +'<div style="flex:1"><div class="mid '+(va.length?'ko':'ok')+'">'+va.length+'</div><div class="d"><span class="chip cA">AYER</span></div></div>'
+   +'<div style="flex:1"><div class="mid">'+n(v&&v.mes,0)+'</div><div class="d"><span class="chip cM">MES</span> ant. '+n(v&&v.mes_ant,0)+'</div></div></div>';
+  var todos=vh.concat(va);if(todos.length){h+='<div class="lst">';todos.slice(0,5).forEach(function(x){h+='<div class="li" style="display:block"><b>'+esc(nom(x.cliente))+'</b><div class="d" style="margin:0">'+esc(x.que||"")+'</div></div>';});h+='</div>';}
+  h+='</div>';
+  if(sv){h+='<div class="card'+(n(sv.pct,0)<80?' alerta':'')+'"><div class="k">Entregados sin reclamo <span class="chip cM">30 DÍAS</span></div><div class="big '+(n(sv.pct,0)>=90?'ok':(n(sv.pct,0)>=80?'wa':'ko'))+'">'+n(sv.pct,"—")+'%</div>'
+    +'<div class="d">'+n(sv.sin_voz,0)+' de '+n(sv.entregados,0)+' entregados del '+esc(sv.desde)+' al '+esc(sv.hasta)+' sin reclamos</div></div>';}
+  var a=(pr&&pr.ayer)||{}, hy=(pr&&pr.hoy)||{};
+  h+='<div class="card'+(n(a.nc_h,0)>8?' alerta':'')+'"><div class="k">No calidad (horas de retrabajo)</div><div class="row" style="margin-top:4px">'
+   +'<div style="flex:1"><div class="mid">'+n(hy.nc_h,0)+' h</div><div class="d"><span class="chip cH">HOY</span></div></div>'
+   +'<div style="flex:1"><div class="mid '+(n(a.nc_h,0)>8?'ko':'')+'">'+n(a.nc_h,0)+' h</div><div class="d"><span class="chip cA">AYER '+esc(pr&&pr.ayer_dia||"")+'</span></div></div></div>';
+  if((a.nc_mon||[]).length) h+='<div class="d">Ayer por montaje: '+a.nc_mon.map(function(m){return esc(m.montaje)+' '+m.horas+' h ('+m.pct+'%)';}).join(' · ')+'</div>';
+  h+='</div>';
+  h+='<div class="card"><div class="k">Rondas de supervisores <span class="chip cH">HOY</span></div>'+cajasRonda(rh)+'</div>';
+  h+='<div class="card"><div class="k">Rondas de supervisores <span class="chip cA">AYER '+esc(ra&&ra.dia||"")+'</span></div>'+cajasRonda(ra)+'</div>';
+  return h;
+}
+function pPlan(p){
+  if(!p) return '<div class="card mu">Sin plan del mes.</div>';
+  var bg={verde:"#16a34a",amarillo:"#d97706",rojo:"#dc2626",gris:"#475569"}[p.color||"gris"]||"#475569";
+  var h='<div class="card plan" style="background:'+bg+'"><div class="k">Cumplimiento del plan · '+esc(String(p.mes||"").toUpperCase())+' <span class="chip cM">MES</span></div>'
+   +'<div style="display:flex;align-items:baseline;gap:10px"><div class="big">'+(p.pct==null?"—":p.pct+"%")+'</div><div class="d" style="margin:0">'+n(p.done,0)+'/'+n(p.plan,0)+' entregadas · '+n(p.enprod,0)+' en producción</div></div>'
+   +'<div class="d">esperado a hoy '+n(p.esperado,0)+' · día hábil '+n(p.dias_trans,0)+' de '+n(p.dias_tot,0)+(p.sin_venta?' · +'+p.sin_venta+' sin venta':'')+'</div><div class="lst">';
+  (p.unidades||[]).forEach(function(u){var ic=u.clase==="ok"?"✓":(u.clase==="ko"?"✗":"");
+    h+='<div class="li"><span class="a">'+esc(u.retiro||"s/f")+'</span><span class="b">'+esc(u.cliente)+'</span><span class="c">'+ic+' '+esc(u.estado)+'</span></div>';});
+  return h+'</div><div class="d">retiro confirmado con el cliente · meta del plan '+esc(((p.unidades||[])[0]||{}).meta||"")+'</div></div>';
+}
+function pEficiencia(pr){
+  if(!pr) return '';
+  var o=n(pr.ef_obj,90);function cl(v){return v==null?"mu":(v>=o?"ok":(v>=70?"wa":"ko"));}
+  var hy=pr.hoy||{}, ay=pr.ayer||{};
+  var hpH=(hy.hosp_personas||[]).length, hpA=(ay.hosp_personas||[]).length, mos=(hy.hosp_mos||[]);
+  return '<div class="row"><div class="card"><div class="k">Eficiencia</div><div class="big '+cl(pr.ef_hoy)+'">'+(pr.ef_hoy==null?"—":pr.ef_hoy+"%")+'</div>'
+   +'<div class="d"><span class="chip cH">HOY</span> · <span class="chip cA">AYER</span> <b class="'+cl(pr.ef_ayer)+'">'+(pr.ef_ayer==null?"—":pr.ef_ayer+"%")+'</b></div>'
+   +'<div class="d">mes '+(pr.ef_mes==null?"—":pr.ef_mes+"%")+' ('+n(pr.ef_mes_dias,0)+' días) · objetivo '+o+'%</div></div>'
+   +'<div class="card'+(mos.length>n(pr.hosp_meta,2)?' alerta':'')+'"><div class="k">Hospital</div><div class="big">'+mos.length+'</div><div class="d">orden'+(mos.length==1?'':'es')+' en hospital hoy</div>'
+   +'<div class="d">personas: hoy <b>'+hpH+'</b> · ayer <b>'+hpA+'</b></div>'
+   +(mos.length?'<div class="d">'+mos.map(function(m){return esc(m.cliente)+' · '+n(m.dias,0)+' d';}).join("<br>")+'</div>':'')+'</div></div>';
+}
+function pEntregas(en){
+  if(!en||!(en.filas||[]).length) return '';
+  var h='<div class="card"><div class="k">Entregas del mes <span class="chip cM">'+esc(en.mes||"")+'</span></div><div class="lst">';
+  en.filas.forEach(function(f){var cl={ok:"ok",tarde:"ko",falta:"wa",vencida:"ko",sinfecha:"mu"}[f.estado]||"mu";
+    h+='<div class="li"><span class="a">'+esc(f.prog||"s/f")+'</span><span class="b">'+esc(nom(f.cliente))+(f.montaje?' <span class="mu" style="font-size:12px">· '+esc(f.montaje)+' '+n(f.avance,0)+'%</span>':'')+'</span><span class="c '+cl+'">'+esc(f.txt||"")+'</span></div>';});
+  return h+'</div><div class="d">fecha = retiro confirmado con el cliente</div></div>';
+}
+function pMontajes(hx){
+  var t=(hx&&hx.takt)||{}, cl=(hx&&hx.clientes)||{}, dias=n(t.dias,3);
+  var orden=["M0","S0","S1","M1","S2","M2","M3","S4","M4","M5","S5","S6","M6","S7","M7","QC","CNC"];
+  var cods=Object.keys(t).filter(function(k){return typeof t[k]==="object"&&t[k];}).sort(function(a,b){function i(x){var k=orden.indexOf(x);return k<0?99:k;}return i(a)-i(b);});
+  if(!cods.length) return '<div class="card mu">Sin datos de montajes.</div>';
+  var enr=0,tot=0,h='';
+  cods.forEach(function(c){var m=t[c],acts=m.acts||[];if(!acts.length&&m.cur)acts=[m.cur];
+    if(!acts.length){h+='<div class="mon"><div class="cod" style="background:'+(COL_MON[c]||"#64748b")+'">'+esc(c)+'</div><div class="inf"><b class="mu">Sin orden en proceso</b>'+(m.next?'<span>sigue: '+esc(cl[m.next.mo]||m.next.mo)+'</span>':'')+'</div></div>';return;}
+    acts.forEach(function(a,i){tot++;var obj=n(a.dias_obj,dias),ok=n(a.dia,0)<=obj;if(ok)enr++;
+      h+='<div class="mon"><div class="cod" style="background:'+(COL_MON[c]||"#64748b")+(i?';opacity:.55':'')+'">'+esc(c)+'</div><div class="inf"><b>'+esc(cl[a.mo]||a.mo)+'</b><span>'+esc(a.prod||"")+'</span>'
+        +'<div class="bar"><i style="width:'+Math.min(100,n(a.avance,0))+'%;background:'+(ok?"#16a34a":"#dc2626")+'"></i></div></div>'
+        +'<div class="dia '+(ok?"ok":"ko")+'">día '+n(a.dia,"—")+'/'+obj+'<small>'+n(a.avance,0)+'% hecho</small></div></div>';});
+  });
+  var pct=tot?Math.round(enr*100/tot):null;
+  return '<div class="card'+(pct!=null&&pct<80?' alerta':'')+'"><div class="k">Montajes vs takt ('+dias+' días por montaje) <span class="chip cH">HOY</span></div>'
+   +'<div class="d" style="font-size:14px"><b class="'+(pct>=80?"ok":"ko")+'">'+(pct==null?"—":pct+"%")+' en ritmo</b> · '+enr+' de '+tot+' órdenes · meta 80%</div>'+h+'</div>';
+}
+function pintar(od,hx){
+  var h='';
+  h+=sec("s1",1,"SEGURIDAD")+pSeguridad(od.accidentes);
+  h+=sec("s2",2,"ASISTENCIA")+pAsistencia(od.asistencia);
+  h+=sec("s3",3,"5S")+p5S(od.cinco_s);
+  h+=sec("s4",4,"CALIDAD")+pCalidad(od.voz,od.sin_voz,od.produccion,od.rondas_hoy,od.rondas_ayer);
+  h+=sec("s5",5,"PRODUCCIÓN")+pPlan(od.plan_mes)+pEficiencia(od.produccion)+pEntregas(od.entregas);
+  h+=sec("s6","⚙","MONTAJES")+pMontajes(hx);
+  h+='<div class="est">Datos de Odoo (gpro) · se actualiza solo cada 2 minutos</div>';
+  document.getElementById("app").innerHTML=h;
+}
+var CARGANDO=false;
+function cargar(){
+  if(CARGANDO) return; CARGANDO=true;
+  document.getElementById("act").textContent="actualizando…";
+  var u1=LOCAL?"od_movil.json":BASE+"datos?movil=1&t="+encodeURIComponent(CLAVE);
+  var u2=LOCAL?"hxh.json":BASE+"hxh?t="+encodeURIComponent(CLAVE);
+  Promise.all([pedir(u1),pedir(u2).catch(function(){return {};})]).then(function(r){
+    if(!r[0]||r[0].ok===false) throw new Error((r[0]&&r[0].error)||"sin datos");
+    pintar(r[0],r[1]||{});
+    try{localStorage.setItem("czMovil",JSON.stringify({od:r[0],hx:r[1],t:Date.now()}));}catch(e){}
+    var d=new Date();document.getElementById("act").textContent="actualizado "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  }).catch(function(e){
+    document.getElementById("act").textContent="sin conexión";
+    var app=document.getElementById("app");
+    if(!app.querySelector(".sec")) app.innerHTML='<div class="err">No pude leer los datos de Odoo ('+esc(e.message)+'). Reintento en 2 minutos.</div>';
+  }).then(function(){CARGANDO=false;});
+}
+try{var g=JSON.parse(localStorage.getItem("czMovil")||"null");if(g&&g.od)pintar(g.od,g.hx||{});}catch(e){}
+reloj();setInterval(reloj,20000);
+cargar();setInterval(cargar,120000);
+document.getElementById("btnR").onclick=cargar;
+document.addEventListener("visibilitychange",function(){if(!document.hidden)cargar();});
+</script>
+</body></html>
