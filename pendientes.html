@@ -1,55 +1,79 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cinzia · Temas pendientes</title>
-<!-- Riki 09/12/2026: tablero de temas pendientes para la tele. Los temas se cargan en Odoo (Planta › Temas pendientes);
-     esta página los lee de gpro con la clave de la tele, sin acceso a Odoo. -->
+<html lang="es"><head><meta charset="utf-8">
+<meta name="color-scheme" content="only light"><meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="600">
+<title>Cinzia · Temas pendientes TV</title>
+<!-- Riki 09/12/2026: temas pendientes para la tele, con la estética de Pie de Línea y ~20 temas por pantalla (TV 32").
+     Los temas se cargan en Odoo (Planta › Temas pendientes); esta página los lee de gpro con la clave de la tele. -->
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a}
-.top{background:#ea580c;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 26px}
-.top h1{margin:0;font-size:30px;letter-spacing:.5px}.top h1 small{font-size:17px;font-weight:normal;opacity:.85;margin-left:10px}
-.reloj{text-align:right}.reloj b{font-size:38px;display:block;line-height:1}.reloj span{font-size:13px;opacity:.85}
-.kpis{display:flex;gap:16px;padding:16px 26px 6px}
-.kpi{flex:1;background:#fff;border-radius:10px;padding:12px 18px;border-left:10px solid #94a3b8;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.kpi .n{font-size:46px;font-weight:bold;line-height:1}.kpi .t{font-size:17px;color:#475569;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
-.kpi.ven{border-color:#dc2626}.kpi.ven .n{color:#dc2626}.kpi.cur{border-color:#2563eb}.kpi.cur .n{color:#2563eb}
-.kpi.pen{border-color:#d97706}.kpi.pen .n{color:#b45309}.kpi.hec{border-color:#16a34a}.kpi.hec .n{color:#16a34a}
-.lista{padding:8px 26px 20px}
-table{width:100%;border-collapse:separate;border-spacing:0 7px}
-th{text-align:left;font-size:16px;color:#64748b;text-transform:uppercase;letter-spacing:.6px;padding:2px 16px}
-td{background:#fff;padding:13px 16px;font-size:27px;vertical-align:middle}
-tr td:first-child{border-radius:10px 0 0 10px;border-left:10px solid #d97706}tr td:last-child{border-radius:0 10px 10px 0}
-tr.en_curso td:first-child{border-left-color:#2563eb}tr.hecho td:first-child{border-left-color:#16a34a}
-tr.vencido td{background:#fef2f2}tr.vencido td:first-child{border-left-color:#dc2626}
-tr.hecho td{color:#94a3b8}tr.hecho .tema{text-decoration:line-through}
-.resp{font-weight:bold;width:22%}.tema{width:46%}.nota{display:block;font-size:18px;color:#64748b;margin-top:3px}
-.fec{width:16%;white-space:nowrap}.fec small{display:block;font-size:17px;color:#64748b}.vencido .fec small{color:#dc2626;font-weight:bold}
-.est{width:16%}.pill{display:inline-block;padding:7px 16px;border-radius:999px;font-size:21px;font-weight:bold;color:#fff;background:#d97706}
-.pill.en_curso{background:#2563eb}.pill.hecho{background:#16a34a}.pill.vencido{background:#dc2626}
-.vacio{text-align:center;font-size:28px;color:#64748b;padding:60px}
-.pie{position:fixed;bottom:6px;right:26px;font-size:13px;color:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;color:#1f2937;display:flex;flex-direction:column}
+.hdr{background:#EA580C;color:#fff;padding:.5vh 1.2vw;overflow:hidden;flex:none}
+.hdr .tit{font-size:2.6vh;font-weight:bold;float:left}.hdr .tit .a{color:#ffd9c2}
+.hdr .sub{font-size:1.35vh;opacity:.9;clear:left;float:left}
+.clock{float:right;font-size:3vh;font-weight:bold;line-height:1.1}
+.nextref{float:right;clear:right;font-size:1.25vh;opacity:.85}
+.wrap{flex:1;min-height:0;padding:.8vh 1.6vw 1vh;display:flex;flex-direction:column}
+.reunion{background:#fff;border:1px solid #d4d4d8;border-radius:10px;padding:.8vh .8vw;flex:1;min-height:0;display:flex;flex-direction:column}
+.cab{flex:none;display:flex;align-items:center;gap:.6vw;margin-bottom:.6vh}
+.rtag{background:#EA580C;color:#fff;font-size:1.3vh;font-weight:bold;padding:.25vh .8vw;border-radius:99px;letter-spacing:1px}
+.kp{display:flex;gap:.5vw;flex:1;justify-content:flex-end}
+.rcell{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:.35vh .8vw;min-width:9vw;display:flex;align-items:baseline;gap:.5vw}
+.rcell .n{font-size:2.8vh;font-weight:bold;line-height:1}.rcell .k{font-size:1.25vh;color:#475569;font-weight:bold;letter-spacing:.5px}
+.rcell.alerta{background:#b91c1c;border-color:#991b1b}.rcell.alerta .n,.rcell.alerta .k{color:#fff}
+.n.cur{color:#1d4ed8}.n.pen{color:#b45309}.n.hec{color:#15803d}
+table{width:100%;border-collapse:separate;border-spacing:0 .3vh;table-layout:fixed}
+th{font-size:1.25vh;color:#64748b;text-align:left;font-weight:bold;letter-spacing:.5px;padding:0 .6vw .2vh}
+td{height:var(--fila,3.9vh);font-size:var(--fs,1.95vh);padding:0 .6vw;background:#f8fafc;border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+td:first-child{border-left:.45vw solid #d97706;border-radius:6px 0 0 6px}td:last-child{border-right:1px solid #cbd5e1;border-radius:0 6px 6px 0}
+.c-n{width:3.2vw;color:#94a3b8;font-weight:bold;text-align:right}.c-r{width:16vw;font-weight:bold;color:#0f172a}.c-t{color:#0f172a}
+.c-t .nota{color:#64748b;font-size:.82em;margin-left:.6vw}.c-f{width:6vw;font-weight:bold}.c-c{width:12vw;color:#475569}td.c-c{font-size:.85em}.c-e{width:9vw;text-align:center}
+.chip{display:inline-block;border-radius:4px;padding:.15vh .6vw;font-size:.72em;font-weight:bold;letter-spacing:.4px;color:#fff;background:#d97706;min-width:6.5vw;text-align:center}
+.chip.en_curso{background:#1d4ed8}.chip.hecho{background:#16a34a}.chip.vencido{background:#fff;color:#b91c1c}
+tr.en_curso td:first-child{border-left-color:#1d4ed8}tr.hecho td:first-child{border-left-color:#16a34a}
+tr.hecho td{color:#94a3b8!important;background:#fff}tr.hecho .c-t{text-decoration:line-through}
+tr.vencido td{background:#b91c1c;border-color:#991b1b;color:#fff!important}tr.vencido td:first-child{border-left-color:#7f1d1d}
+tr.vencido .nota,tr.vencido .c-c,tr.vencido .c-n{color:#fee2e2!important}
+tr.hoy .c-c{color:#b45309;font-weight:bold}
+.vacio{text-align:center;color:#64748b;font-size:2.2vh;padding:6vh 0;height:auto;border:none;background:none}
+.pie{flex:none;font-size:1.2vh;color:#94a3b8;text-align:right;padding-top:.3vh}
 </style></head><body>
-<div class="top"><h1>CINZIA · Temas pendientes<small id="sub">cargados en Odoo · Planta › Temas pendientes</small></h1>
-<div class="reloj"><b id="hora">--:--</b><span id="act">cargando…</span></div></div>
-<div class="kpis">
-<div class="kpi ven"><div class="n" id="kVen">–</div><div class="t">Vencidos</div></div>
-<div class="kpi cur"><div class="n" id="kCur">–</div><div class="t">En curso</div></div>
-<div class="kpi pen"><div class="n" id="kPen">–</div><div class="t">Pendientes</div></div>
-<div class="kpi hec"><div class="n" id="kHec">–</div><div class="t">Hechos · últimos 7 días</div></div>
-</div>
-<div class="lista"><table><thead><tr><th>Responsable</th><th>Tema</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="filas">
-<tr><td colspan="4" class="vacio">cargando…</td></tr></tbody></table></div>
+<div class="hdr"><div class="clock" id="clock">--:--</div><div class="nextref" id="act">cargando…</div>
+<div class="tit">CINZIA · Temas pendiente<span class="a">s</span> <span style="font-size:1.8vh;opacity:.8">TV</span></div>
+<div class="sub">DYFSA · se cargan en Odoo › Planta › Temas pendientes</div></div>
+<div class="wrap"><div class="reunion">
+<div class="cab"><span class="rtag">TEMAS PENDIENTES</span>
+<div class="kp">
+<div class="rcell" id="cVen"><span class="n" id="kVen">–</span><span class="k">VENCIDOS</span></div>
+<div class="rcell"><span class="n cur" id="kCur">–</span><span class="k">EN CURSO</span></div>
+<div class="rcell"><span class="n pen" id="kPen">–</span><span class="k">PENDIENTES</span></div>
+<div class="rcell"><span class="n hec" id="kHec">–</span><span class="k">HECHOS · 7 DÍAS</span></div>
+</div></div>
+<table><thead><tr><th class="c-n">#</th><th class="c-r">RESPONSABLE</th><th>TEMA</th><th class="c-f">FECHA</th><th class="c-c">PLAZO</th><th class="c-e">ESTADO</th></tr></thead>
+<tbody id="filas"><tr><td colspan="6" class="vacio">cargando…</td></tr></tbody></table>
 <div class="pie" id="pag"></div>
+</div></div>
 <script>
 var URL_P = /[?&]local=1/.test(location.search) ? 'pendientes.json?x=1' : 'https://gpro.com.ar/planta/tv/pendientes?t=NLJaUZvee7Ie_PPX4-EdKrGS';
-var P = null, pagina = 0, POR_PAG = 9;
+var P = null, pagina = 0, POR_PAG = 20;
 function $(i){ return document.getElementById(i); }
 function esc(s){ var d=document.createElement('div'); d.textContent=String(s==null?'':s); return d.innerHTML; }
 function p2(n){ return (n<10?'0':'')+n; }
-function tick(){ var d=new Date(); $('hora').textContent=p2(d.getHours())+':'+p2(d.getMinutes()); }
+function tick(){ var d=new Date(); $('clock').textContent=p2(d.getHours())+':'+p2(d.getMinutes()); }
 setInterval(tick,1000); tick();
+/* 20 filas que llenen la pantalla, sea la tele 1366x768 o 1920x1080 */
+function medir(){
+  var tb=document.querySelector('table'), alto=document.querySelector('.reunion').clientHeight - document.querySelector('.cab').offsetHeight - document.querySelector('thead').offsetHeight - 24;
+  var fila=Math.max(18, Math.floor(alto/POR_PAG) - 4);
+  document.documentElement.style.setProperty('--fila', fila+'px');
+  document.documentElement.style.setProperty('--fs', Math.round(fila*0.5)+'px');
+}
+window.addEventListener('resize', medir);
 function ddmm(f){ return f ? f.substr(8,2)+'/'+f.substr(5,2) : '—'; }
-function dias(f,hoy){ var a=new Date(f+'T12:00:00'), b=new Date(hoy+'T12:00:00'); return Math.round((a-b)/86400000); }
-function cuando(it,hoy){
+function dias(f,hoy){ return Math.round((new Date(f+'T12:00:00')-new Date(hoy+'T12:00:00'))/86400000); }
+function plazo(it,hoy){
   if(it.estado==='hecho') return it.hecho ? 'hecho el '+ddmm(it.hecho) : 'hecho';
   if(!it.fecha) return 'sin fecha';
   var d=dias(it.fecha,hoy);
@@ -57,7 +81,7 @@ function cuando(it,hoy){
   if(d===0) return 'vence hoy';
   return 'faltan '+d+(d===1?' día':' días');
 }
-var NOM={pendiente:'Pendiente',en_curso:'En curso',hecho:'Hecho'};
+var NOM={pendiente:'PENDIENTE',en_curso:'EN CURSO',hecho:'HECHO'};
 function ordenar(a,b){
   function g(x){ return x.estado==='hecho'?3:(x.vencido?0:(x.estado==='en_curso'?1:2)); }
   var d=g(a)-g(b); if(d) return d;
@@ -68,17 +92,19 @@ function pintar(){
   var its=(P.items||[]).slice().sort(ordenar), hoy=P.hoy, v=0,c=0,p=0,h=0;
   its.forEach(function(x){ if(x.estado==='hecho') h++; else { if(x.vencido) v++; if(x.estado==='en_curso') c++; else p++; } });
   $('kVen').textContent=v; $('kCur').textContent=c; $('kPen').textContent=p; $('kHec').textContent=h;
+  $('cVen').className='rcell'+(v?' alerta':'');
   var pags=Math.max(1,Math.ceil(its.length/POR_PAG)); if(pagina>=pags) pagina=0;
-  var ver=its.slice(pagina*POR_PAG,(pagina+1)*POR_PAG), html='';
-  ver.forEach(function(x){
-    var cl=x.estado+(x.vencido?' vencido':'');
-    html+='<tr class="'+cl+'"><td class="resp">'+esc(x.responsable)+'</td><td class="tema">'+esc(x.tema)
-      +(x.nota?'<span class="nota">'+esc(x.nota)+'</span>':'')+'</td><td class="fec">'+ddmm(x.fecha)+'<small>'+esc(cuando(x,hoy))+'</small></td>'
-      +'<td class="est"><span class="pill '+(x.vencido?'vencido':x.estado)+'">'+(x.vencido?'Vencido':NOM[x.estado]||x.estado)+'</span></td></tr>';
+  var ini=pagina*POR_PAG, html='';
+  its.slice(ini,ini+POR_PAG).forEach(function(x,i){
+    var hoyV=(x.estado!=='hecho'&&x.fecha===hoy);
+    html+='<tr class="'+x.estado+(x.vencido?' vencido':'')+(hoyV?' hoy':'')+'"><td class="c-n">'+(ini+i+1)+'</td><td class="c-r">'+esc(x.responsable)+'</td>'
+      +'<td class="c-t">'+esc(x.tema)+(x.nota?'<span class="nota">· '+esc(x.nota)+'</span>':'')+'</td>'
+      +'<td class="c-f">'+ddmm(x.fecha)+'</td><td class="c-c">'+esc(plazo(x,hoy))+'</td>'
+      +'<td class="c-e"><span class="chip '+(x.vencido?'vencido':x.estado)+'">'+(x.vencido?'VENCIDO':NOM[x.estado]||x.estado)+'</span></td></tr>';
   });
-  $('filas').innerHTML=html||'<tr><td colspan="4" class="vacio">No hay temas pendientes cargados</td></tr>';
-  $('pag').textContent=pags>1?('página '+(pagina+1)+' de '+pags):'';
-  $('act').textContent='actualizado '+(P.hora||'');
+  $('filas').innerHTML=html||'<tr><td colspan="6" class="vacio">No hay temas pendientes cargados</td></tr>';
+  $('pag').textContent=pags>1?('página '+(pagina+1)+' de '+pags+' · cambia cada 15 s'):'';
+  $('act').textContent='actualizado '+(P.hora||'')+' · se actualiza cada 1 min';
 }
 function traer(){
   var x=new XMLHttpRequest(); x.open('GET',URL_P+'&_='+Date.now(),true); x.timeout=30000;
@@ -88,6 +114,7 @@ function traer(){
   x.ontimeout=x.onerror=function(){ $('act').textContent='sin conexión · último dato '+((P&&P.hora)||'—'); };
   x.send();
 }
+medir();
 try{ var c=localStorage.getItem('czPend'); if(c){ P=JSON.parse(c); pintar(); } }catch(e){}
 traer(); setInterval(traer,60000);
 setInterval(function(){ if(P&&(P.items||[]).length>POR_PAG){ pagina++; pintar(); } },15000);
