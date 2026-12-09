@@ -136,30 +136,10 @@ setInterval(tick,1000); tick();
 
 /* --- fetch con XHR (sin fetch/async) --- */
 function fetchData(){
-  /* Riki 03/12: mientras llega el dato nuevo (tarda ~30 s) se muestra el último guardado, así la tele no queda en blanco */
-  if (!D) { try { var c0 = localStorage.getItem('pdl_cache'); if (c0) { D = JSON.parse(c0); build(); } } catch(e){} }
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', DASHBOARD_URL + '&t=' + (new Date()).getTime(), true);
-  xhr.timeout = 45000;
-  xhr.onreadystatechange = function(){
-    if (xhr.readyState !== 4) return;
-    var ok = false;
-    if (xhr.status >= 200 && xhr.status < 300) {
-      try {
-        var j = JSON.parse(xhr.responseText);
-        if (j && j.ok) {
-          D = j; ok = true;
-          try { localStorage.setItem('pdl_cache', xhr.responseText); } catch(e){}
-          $('staleband').style.display = 'none';
-          build();
-        }
-      } catch(e){}
-    }
-    if (!ok) onFail();
-  };
-  xhr.ontimeout = function(){ onFail(); };
-  xhr.onerror = function(){ onFail(); };
-  try { xhr.send(); } catch(e){ onFail(); }
+  /* Riki 09/12/2026 («sí, pasalo»): la tele ya no lee la planilla. Todo sale de Odoo (gpro): D queda como armazón
+     y lo llenan los bloques de Odoo (órdenes por montaje, 5S, rondas, asistencia, calidad, producción, plan). */
+  if (!D) D = {ok:true, montajes:[], ayer:{}, eficiencia:{}, cinco_s_hoy:{}, ausentes:[], takt_dias:3};
+  build();
 }
 function onFail(){
   if (!D) {
@@ -445,6 +425,7 @@ fetchData();
   }
   var _ch='';
   function renderStrip(){
+    fetchCal();
     _ch='<span class="chip chA">AYER'+(CDATE?' '+CDATE.substr(8,2)+'/'+CDATE.substr(5,2):'')+'</span>';
     var head='<span class="rtag"><b>4</b> · CALIDAD</span>', nc=(window.__ncCell||'');
     if(CAL==null||CAL=='ERR') return '<div class="reunion" style="margin-top:7px">'+head+'<table class="rgrid" style="margin-top:8px"><tr>'
@@ -475,23 +456,9 @@ fetchData();
     _get(CAL_URL+'?view=calidad&desde='+ADESDE+'&hasta='+AHASTA, function(j){ CALA=j; try{ localStorage.setItem(LK, JSON.stringify({dpu_cf:j.dpu_cf?{defectos:j.dpu_cf.defectos,vehiculos:j.dpu_cf.vehiculos,dpu:j.dpu_cf.dpu}:null,dpu_m4:j.dpu_m4?{defectos:j.dpu_m4.defectos,vehiculos:j.dpu_m4.vehiculos,dpu:j.dpu_m4.dpu}:null,voz:j.voz?{total:j.voz.total}:null})); }catch(e){} refresh(); }, function(){ CALA='ERR'; refresh(); });
   }
   function fetchCal(){
-    fetchMeses();
-    if(F) return;
-    if(CAL!=null && CAL!='ERR') return;
-    F=true; var f=ayerStr(); CDATE=f;
-    try{
-      var xhr=new XMLHttpRequest();
-      xhr.open('GET', CAL_URL+'?view=calidad&desde='+f+'&hasta='+f+'&t='+(new Date()).getTime(), true);
-      xhr.timeout=45000;
-      xhr.onreadystatechange=function(){
-        if(xhr.readyState!==4) return; F=false;
-        if(xhr.status>=200 && xhr.status<300){ try{ CAL=JSON.parse(xhr.responseText); }catch(e){ CAL='ERR'; } } else CAL='ERR';
-        refresh();
-      };
-      xhr.ontimeout=function(){ F=false; CAL='ERR'; refresh(); };
-      xhr.onerror=function(){ F=false; CAL='ERR'; refresh(); };
-      xhr.send();
-    }catch(e){ F=false; CAL='ERR'; refresh(); }
+    /* Riki 09/12/2026: DPU y voz del cliente de ayer, del mes y del mes anterior desde Odoo (OD.calidad) */
+    var c=window.__odCal; if(!c) return;
+    CDATE=c.dia||''; MDESDE=c.mes_desde||''; ADESDE=c.ant_desde||''; CAL=c.ayer||'ERR'; CALM=c.mes||'ERR'; CALA=c.ant||'ERR';
   }
   function wrapIndic(){
     if(typeof renderIndicadores==='function' && !renderIndicadores.__cal){
@@ -523,7 +490,7 @@ fetchData();
      planta) va al lado de EFICIENCIA PARCIAL. NO toca el core del tablero. -->
 <script>
 (function(){
-  var HXH_BASE = DASHBOARD_URL.split('?')[0] + '?view=horaxhora';
+  var HXH_BASE = 'https://gpro.com.ar/planta/tv/hxh?t=NLJaUZvee7Ie_PPX4-EdKrGS';   /* Riki 09/12/2026: hora a hora de Odoo, no de la planilla */
   var EFH=null, EFA=null, INH=null, INA=null;   // eficiencia por montaje {code:pct} hoy/ayer · inactividad global hoy/ayer (%)
   var ENH=null, ENA=null, RNH=null;             // eficiencia por NAVE hoy/ayer {n1,n2} · rondas de HOY (rondas_sup)
   /* Nave 1 = pre-armado (M0 Soldadura, S1 Muebles, S2 Fibra, S7 Tapiceria) · Nave 2 = linea de montaje.
@@ -590,7 +557,7 @@ fetchData();
   function _fetch(fecha,cb){
     try{
       var xhr=new XMLHttpRequest();
-      xhr.open('GET',HXH_BASE+(fecha?('&fecha='+fecha):'')+'&t='+(new Date()).getTime(),true);
+      xhr.open('GET',HXH_BASE+(fecha?('&fecha='+fecha):'')+'&_='+(new Date()).getTime(),true);
       xhr.timeout=45000;
       xhr.onreadystatechange=function(){if(xhr.readyState!==4)return;var r=null;if(xhr.status>=200&&xhr.status<300){try{var j=JSON.parse(xhr.responseText);if(j&&j.ok)r={eff:_efMap(j),inact:_inactPct(j),nave:_efNave(j),rond:(j.rondas_sup||null)};}catch(e){}}cb(r);};
       xhr.ontimeout=function(){cb(null);};xhr.onerror=function(){cb(null);};
@@ -703,12 +670,32 @@ fetchData();
   var RCOL={v:['#16a34a','#fff',''],a:['#f59e0b','#fff',''],r:['#dc2626','#fff',''],g:['#e5e7eb','#6b7280',''],c:['#fff','#B4461F','box-shadow:inset 0 0 0 2px #E85D2C;']};
   var ECOL={ok:'#15803d',wa:'#b45309',ko:'#b91c1c'};
   function e2(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML;}
+  /* Layout de montajes con el takt del hora a hora de Odoo (mismas órdenes y días que el hora a hora y el celular).
+     Los montajes que el takt no trae (S0, CNC…) siguen con las órdenes en curso del Plan maestro (pintarOrdenes). */
+  function montajesDeTakt(){
+    var T=OD&&OD.takt, C=(OD&&OD.clientes)||{}, O=(OD&&OD.ordenes)||{}, act={}, out=[];
+    if(!T) return null;
+    for(var k in O){ for(var i=0;i<O[k].length;i++){ var o=O[k][i]; act[String(o.mo).slice(-5)]=o; } }
+    for(var c in T){ var m=T[c]; if(!m||typeof m!=='object') continue; var acts=m.acts||(m.cur?[m.cur]:[]), mos=[];
+      for(var j=0;j<acts.length;j++){ var a=acts[j], oo=act[a.mo]||{};
+        mos.push({mo:a.mo, producto:C[a.mo]||a.prod||a.mo, terminadas:a.avance||0, total:100, dias_en_produccion:a.dia,
+                  actividad_hoy:!!oo.activa, avance_dia_pct:oo.hoy||0}); }
+      out.push({code:c, mos:mos}); }
+    return out;
+  }
+  function usarOD(){
+    try{ var mt=montajesDeTakt(); if(mt&&typeof D!=='undefined'&&D){ D.montajes=mt; if(OD.takt&&OD.takt.dias) D.takt_dias=OD.takt.dias; } }catch(e3){}
+    window.__odCal=OD.calidad||null;
+    if(typeof D!=='undefined'&&D){ D.ayer=D.ayer||{}; if(OD.ayer_fecha) D.ayer.fecha=OD.ayer_fecha; if(OD.fecha_hoy) D.fecha_hoy=OD.fecha_hoy; }
+    if(typeof build==='function') build(); else pintar();
+  }
+  try{ var _c=localStorage.getItem('od_tv_cache'); if(_c){ var _j=JSON.parse(_c); if(_j&&_j.ok){ OD=_j; window.__odCal=_j.calidad||null; } } }catch(e){}
   function traer(){
     try{
       var x=new XMLHttpRequest();
       x.open('GET',ODOO_TV+'&_='+(new Date()).getTime(),true);
       x.timeout=45000;
-      x.onreadystatechange=function(){ if(x.readyState!==4)return; if(x.status===200){ try{ var j=JSON.parse(x.responseText); if(j&&j.ok){ OD=j; pintar(); } }catch(err){} } };
+      x.onreadystatechange=function(){ if(x.readyState!==4)return; if(x.status===200){ try{ var j=JSON.parse(x.responseText); if(j&&j.ok){ OD=j; try{ localStorage.setItem('od_tv_cache', x.responseText); }catch(e2){} usarOD(); } }catch(err){} } };
       x.send();
     }catch(err){}
   }
