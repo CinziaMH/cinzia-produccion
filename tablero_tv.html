@@ -431,6 +431,23 @@ fetchData();
       +'<div class="d"><span style="color:#f87171">Crít '+(g.rojo||0)+'</span> · <span style="color:#60a5fa">Mayor '+(g.azul||0)+'</span> · <span style="color:#4ade80">Menor '+(g.verde||0)+'</span>'
       +((g.otros||0)?(' · <span style="color:#94a3b8">S/clasif '+g.otros+'</span>'):'')+'</div>'+mesLinea('voz','voz')+'</td>';
   }
+  function rotCell(){
+    /* Riki 09/12/2026: costos de roturas y pérdidas en u$d · ayer, mes en curso y mes anterior (Odoo › Abastecimiento › Roturas) */
+    var r=window.__odRot;
+    if(!r) return '<td class="rcell"><div class="k">ROTURAS Y PÉRDIDAS</div><div class="d" style="margin-top:4px">cargando…</div></td>';
+    function usd(x){ var v=Math.round((x&&x.usd)||0), t=String(v), o=''; while(t.length>3){ o='.'+t.slice(-3)+o; t=t.slice(0,-3); } return 'u$d '+t+o; }
+    function nr(x){ var n=(x&&x.n)||0; return n+(n==1?' rotura':' roturas')+((x&&x.estimado)?' · <span style="color:#f59e0b">dólar est.</span>':''); }
+    var ad=r.ayer_dia||'', it=(r.ayer&&r.ayer.items)||[], det='';
+    if(it.length) det='<div class="d" style="white-space:normal">'+it.slice(0,2).map(function(i){ return _e(i.insumo)+' <b>u$d '+Math.round(i.usd)+'</b>'; }).join(' · ')+'</div>';
+    function mcol(x,chip){ return '<td style="padding:0 4px 0 0;vertical-align:top;width:50%">'+chip+'<div style="font-size:17px;font-weight:bold;white-space:nowrap" class="hvv">'+usd(x)+'</div><div class="d">'+nr(x)+'</div></td>'; }
+    return '<td class="rcell"><div class="k">ROTURAS Y PÉRDIDAS · U$D</div>'
+      +'<span class="chip chA" style="margin-left:0">AYER'+(ad?' '+ad.substr(8,2)+'/'+ad.substr(5,2):'')+'</span>'
+      +'<div class="hvv" style="white-space:nowrap">'+usd(r.ayer)+'</div><div class="d">'+nr(r.ayer)+'</div>'+det
+      +'<table style="width:100%;border-collapse:collapse;margin-top:3px" class="mesq"><tr>'
+      +mcol(r.mes,'<span class="chip chH" style="margin:2px 0 0 0">'+_mesTxt(r.mes_desde).toUpperCase()+' · acumulado</span>')
+      +mcol(r.ant,'<span class="chip chM" style="margin:2px 0 0 0">'+_mesTxt(r.ant_desde).toUpperCase()+' · mes ant.</span>')
+      +'</tr></table></td>';
+  }
   var _ch='';
   function renderStrip(){
     fetchCal();
@@ -440,7 +457,7 @@ fetchData();
       +'<td class="rcell"><div class="d" style="padding:5px">'+(CAL==null?'cargando Calidad…':'no se pudo cargar Calidad')+'</div></td>'+nc+'</tr></table></div>';
     return '<div class="reunion" style="margin-top:7px">'+head
       +'<table class="rgrid" style="margin-top:8px"><tr>'
-      +dpuCell('DPU CONTROL FINAL',CAL.dpu_cf,'dpu_cf')+dpuCell('DPU M4 · INST. ET. 2 Y 3',CAL.dpu_m4,'dpu_m4')+vozCell(CAL.voz)+nc
+      +dpuCell('DPU CONTROL FINAL',CAL.dpu_cf,'dpu_cf')+dpuCell('DPU M4 · INST. ET. 2 Y 3',CAL.dpu_m4,'dpu_m4')+vozCell(CAL.voz)+rotCell()+nc
       +'</tr></table></div>';
   }
   function refresh(){ try{ if(typeof build==='function') build(); }catch(e){} }
@@ -693,11 +710,11 @@ fetchData();
   }
   function usarOD(){
     try{ var mt=montajesDeTakt(); if(mt&&typeof D!=='undefined'&&D){ D.montajes=mt; if(OD.takt&&OD.takt.dias) D.takt_dias=OD.takt.dias; } }catch(e3){}
-    window.__odCal=OD.calidad||null;
+    window.__odCal=OD.calidad||null; window.__odRot=OD.roturas||null;
     if(typeof D!=='undefined'&&D){ D.ayer=D.ayer||{}; if(OD.ayer_fecha) D.ayer.fecha=OD.ayer_fecha; if(OD.fecha_hoy) D.fecha_hoy=OD.fecha_hoy; }
     if(typeof build==='function') build(); else pintar();
   }
-  try{ var _c=localStorage.getItem('od_tv_cache'); if(_c){ var _j=JSON.parse(_c); if(_j&&_j.ok){ OD=_j; window.__odCal=_j.calidad||null; } } }catch(e){}
+  try{ var _c=localStorage.getItem('od_tv_cache'); if(_c){ var _j=JSON.parse(_c); if(_j&&_j.ok){ OD=_j; window.__odCal=_j.calidad||null; window.__odRot=_j.roturas||null; } } }catch(e){}
   function traer(){
     try{
       var x=new XMLHttpRequest();
