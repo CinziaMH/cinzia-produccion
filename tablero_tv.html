@@ -406,12 +406,20 @@ fetchData();
     return '<div class="mesq"><span class="chip chM" style="margin:0 8px 0 0">MES</span><span>'+_mesTxt(MDESDE).toUpperCase()+' <b>'+vm+'</b>'+xm+'</span><span>'+_mesTxt(ADESDE).toUpperCase()+' <b>'+va+'</b>'+xa+'</span></div>';
   }
   function dpuCell(title,d,key){
-    if(!d||d.error) return '<td class="rcell"><div class="k">'+title+'</div><div class="d" style="margin-top:4px">sin datos</div>'+mesLinea(key,'dpu')+'</td>';
-    var v=d.verde||0,a=d.azul||0,r=d.rojo||0;
+    /* Riki 09/12/2026: DPU de HOY (en curso) y de AYER lado a lado, como la voz del cliente */
+    var h=(window.__odCal&&window.__odCal.hoy)?window.__odCal.hoy[key]:null;
+    function col(x,chip){
+      var ok=x&&!x.error;
+      return '<td style="padding:0;vertical-align:top;width:50%">'+chip
+        +'<div class="hvv">'+(ok&&x.dpu!=null?Number(x.dpu).toFixed(2):'—')+'</div>'
+        +'<div class="d">'+(ok?((x.defectos||0)+' def · '+(x.vehiculos||0)+' veh'):'sin datos')+'</div>'
+        +(ok?'<div class="d"><span style="color:#4ade80">B '+(x.verde||0)+'</span> · <span style="color:#60a5fa">N '+(x.azul||0)+'</span> · <span style="color:#f87171">A '+(x.rojo||0)+'</span></div>':'')+'</td>';
+    }
     return '<td class="rcell"><div class="k">'+title+'</div>'
-      +'<div class="hvv">'+(d.dpu!=null?Number(d.dpu).toFixed(2):'—')+'</div>'
-      +'<div class="d">'+(d.defectos||0)+' def · '+(d.vehiculos||0)+' veh insp. · DPU</div>'
-      +'<div class="d"><span style="color:#4ade80">Bajo '+v+'</span> · <span style="color:#60a5fa">Normal '+a+'</span> · <span style="color:#f87171">Alto/Crít '+r+'</span></div>'+mesLinea(key,'dpu')+'</td>';
+      +'<table style="width:100%;border-collapse:collapse"><tr>'
+      +col(h,'<span class="chip chH" style="margin-left:0">HOY · en curso</span>')
+      +col(d,'<span class="chip chA" style="margin-left:0">AYER'+(CDATE?' '+CDATE.substr(8,2)+'/'+CDATE.substr(5,2):'')+'</span>')
+      +'</tr></table>'+mesLinea(key,'dpu')+'</td>';
   }
   function vozCell(voz){
     voz=voz||{};
@@ -432,7 +440,7 @@ fetchData();
       +'<td class="rcell"><div class="d" style="padding:5px">'+(CAL==null?'cargando Calidad…':'no se pudo cargar Calidad')+'</div></td>'+nc+'</tr></table></div>';
     return '<div class="reunion" style="margin-top:7px">'+head
       +'<table class="rgrid" style="margin-top:8px"><tr>'
-      +dpuCell('DPU CONTROL FINAL'+_ch,CAL.dpu_cf,'dpu_cf')+dpuCell('DPU M4 · INST. ET. 2 Y 3'+_ch,CAL.dpu_m4,'dpu_m4')+vozCell(CAL.voz)+nc
+      +dpuCell('DPU CONTROL FINAL',CAL.dpu_cf,'dpu_cf')+dpuCell('DPU M4 · INST. ET. 2 Y 3',CAL.dpu_m4,'dpu_m4')+vozCell(CAL.voz)+nc
       +'</tr></table></div>';
   }
   function refresh(){ try{ if(typeof build==='function') build(); }catch(e){} }
@@ -909,7 +917,7 @@ fetchData();
       +'.odsvl{margin-top:3px;column-count:2;column-gap:12px}.odsv{font-size:11px;color:#e2e8f0;white-space:nowrap;overflow:hidden;line-height:15px}'
       +'.odsvf{color:#94a3b8;margin-right:5px}.odsvc{display:inline-block;max-width:58%;overflow:hidden;vertical-align:bottom;margin-right:5px}'
       +'@media(min-width:1600px){.odsv{font-size:14px;line-height:19px}}'
-      +'.odasl{margin-top:3px}.odas2{column-count:2;column-gap:10px}.odas{font-size:13px;line-height:17px;color:#1e293b;white-space:nowrap;overflow:hidden}.odasa{background:#e2e8f0;color:#334155;border-radius:3px;padding:0 4px;font-size:10px;font-weight:bold}'
+      +'.odasl{margin-top:3px}.odas2{column-count:2;column-gap:10px}.odas{font-size:13px;line-height:17px;color:#1e293b;break-inside:avoid;-webkit-column-break-inside:avoid}.odasa{background:#e2e8f0;color:#334155;border-radius:3px;padding:0 4px;font-size:10px;font-weight:bold}'
       +'@media(min-width:1600px){.odas{font-size:17px;line-height:22px}.odasa{font-size:13px}}'
       +'.odvz{font-size:11px;line-height:14px;color:#1e293b;margin-top:2px;overflow:hidden;max-height:28px}'
       +'@media(min-width:1600px){.odvz{font-size:15px;line-height:19px;max-height:38px}}'
