@@ -698,7 +698,7 @@ fetchData();
        con los mismos colores que el tablero Planta de Odoo. -->
 <script>
 (function(){
-  var ODOO_TV='https://gpro.com.ar/planta/tv/datos?t=NLJaUZvee7Ie_PPX4-EdKrGS';
+  var ODOO_TV='https://gpro.com.ar/planta/tv/datos?movil=1&t=NLJaUZvee7Ie_PPX4-EdKrGS';
   var OD=null;
   var RCOL={v:['#16a34a','#fff',''],a:['#f59e0b','#fff',''],r:['#dc2626','#fff',''],g:['#e5e7eb','#6b7280',''],c:['#fff','#B4461F','box-shadow:inset 0 0 0 2px #E85D2C;']};
   var ECOL={ok:'#15803d',wa:'#b45309',ko:'#b91c1c'};
@@ -890,7 +890,27 @@ fetchData();
       +(U.length?'<div class="odpt">retiro confirmado'+(metaUnica?' · meta del plan '+e2(metaUnica):'')+'</div><div class="odpl">'+l+'</div>':'');
     td.setAttribute('data-fuente','odoo');
   }
-  function pintar(){ try{ pintarOrdenes(); }catch(err){} try{ pintarPlan(); }catch(err){} try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); pintarEntregas(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
+  /* Riki 08/12/2026 («unificalas»): eficiencia, gente en hospital y no conformidad salen de Odoo, iguales que en el
+     tablero del celular (OD.produccion de /planta/tv/datos?movil=1). Si Odoo no responde, queda lo de la planilla. */
+  function celdaK(txt){ var tds=document.querySelectorAll('td.rcell'); for(var i=0;i<tds.length;i++){ var k=tds[i].querySelector('.k'); if(k&&k.textContent.indexOf(txt)===0) return tds[i]; } return null; }
+  function ponerCelda(td,k,hoy,ayer,det,bad){ if(!td) return; td.className='rcell'+(bad?' bad':''); td.setAttribute('data-fuente','odoo');
+    td.innerHTML='<div class="k">'+k+'</div><span class="chip chH" style="margin-left:0">HOY · en curso</span><div class="hvv">'+hoy+'</div>'
+      +'<span class="chip chA" style="margin-left:0">AYER</span><div class="avv">'+ayer+'</div>'+(det?'<div class="d">'+det+'</div>':''); }
+  function pintarProduccion(){
+    var p=OD&&OD.produccion; if(!p) return;
+    var hy=p.hoy||{}, ay=p.ayer||{}, o=p.ef_obj||90;
+    function pc(v){ return v==null?'—':v+'%'; }
+    ponerCelda(celdaK('PRODUCTIVIDAD')||celdaK('EFICIENCIA'),'EFICIENCIA',pc(p.ef_hoy),pc(p.ef_ayer),
+      'prom. mes '+pc(p.ef_mes)+' ('+(p.ef_mes_dias||0)+' días) · obj. '+o+'%', p.ef_hoy!=null && p.ef_hoy<70);
+    var mos=hy.hosp_mos||[], nm=[]; for(var i=0;i<mos.length;i++) nm.push(esc(String(mos[i].cliente||mos[i].mo).replace(/^S\d+\s*/,''))+' '+(mos[i].dias||0)+'d');
+    ponerCelda(celdaK('GENTE EN HOSPITAL'),'GENTE EN HOSPITAL',(hy.hosp_personas||[]).length+' p',(ay.hosp_personas||[]).length+' p',
+      mos.length?(mos.length+' orden'+(mos.length==1?'':'es')+': '+nm.join(' · ')):'sin órdenes en hospital', mos.length>(p.hosp_meta||2));
+    var fh=(new Date()).toISOString().substr(0,10), pH=ncPctOf(hy.nc_h,hy.operarios,fh), pA=ncPctOf(ay.nc_h,ay.operarios,'');
+    var mon=[], nmo=ay.nc_mon||[]; for(var j=0;j<nmo.length&&j<3;j++) mon.push(esc(nmo[j].montaje)+' '+nmo[j].pct+'%');
+    ponerCelda(celdaK('NO CONFORMIDAD'),'NO CONFORMIDAD (horas)',(hy.nc_h||0)+'h · '+(pH==null?'—':pH+'%'),(ay.nc_h||0)+'h · '+(pA==null?'—':pA+'%'),
+      mon.length?('ayer: '+mon.join(' · ')):'', pH!=null && pH>10);
+  }
+  function pintar(){ try{ pintarProduccion(); }catch(err){} try{ pintarOrdenes(); }catch(err){} try{ pintarPlan(); }catch(err){} try{ pintar5S(); pintarRondas(); pintarAsistencia(); pintarVoz(); pintarSinVoz(); pintarAccidentes(); pintarEntregas(); if(typeof fitScreen==='function') fitScreen(); }catch(err){} }
   function inicio(){
     var st=document.createElement('style');
     st.textContent='.od5{margin:2px 0 3px;font-size:11px;line-height:16px}.od5l{color:#a1a1aa;font-size:10px;margin-right:3px}'
