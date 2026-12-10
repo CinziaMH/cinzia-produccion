@@ -775,19 +775,25 @@ fetchData();
   function pintarAccidentes(){
     var cel=document.getElementById('cSeg'); if(!cel||!OD) return;
     var A=OD.accidentes;
-    var cab='<div class="k"><span class="bn">1</span><span class="bt">SEGURIDAD</span><span class="chip chA">AYER'+(A&&A.dia?' '+e2(A.dia):'')+'</span></div>';
+    var cab='<div class="k"><span class="bn">1</span><span class="bt">SEGURIDAD</span><span class="chip chH">HOY</span><span class="chip chA">AYER'+(A&&A.dia?' '+e2(A.dia):'')+'</span></div>';
     if(!A){ cel.className='rcell'; cel.innerHTML=cab+'<div class="d" style="margin-top:4px">sin datos de accidentes</div>'; return; }
-    var n=A.items.length, acc=0; for(var k=0;k<n;k++) if(A.items[k].tipo!='casi') acc++;
-    var lista='';
-    if(!n) lista='<div style="color:#4ade80;font-size:14px;font-weight:bold">✓ Ayer sin accidentes ni casi accidentes</div>';
-    for(var j=0;j<n;j++){ var it=A.items[j], c=ACOL[it.tipo]||ACOL.casi;
-      lista+='<div class="odai"><span class="odat" style="background:'+c[0]+'">'+c[1]+'</span><b>'+e2(it.lugar||'—')+'</b> · '+e2(it.que)
-        +(it.accion?'<div class="d">Acción: '+e2(it.accion)+'</div>':'')+'</div>'; }
-    cel.className='rcell'+(acc?' alerta':'');
+    /* Riki 10/12/2026: accidentes de HOY arriba y los de AYER abajo */
+    function bloque(items, chip, vacio){
+      var n=items.length, acc=0, l=''; for(var k=0;k<n;k++) if(items[k].tipo!='casi') acc++;
+      var tit='<div class="d" style="margin-top:2px">'+chip+' <b style="color:#fff;font-size:13px">'+acc+' accidente'+(acc==1?'':'s')+(n-acc?' · '+(n-acc)+' casi accidente'+(n-acc==1?'':'s'):'')+'</b></div>';
+      if(!n) return {acc:0, html:'<div class="d" style="margin-top:2px">'+chip+' <span style="color:#4ade80;font-size:13px;font-weight:bold">✓ '+vacio+'</span></div>'};
+      for(var j=0;j<n;j++){ var it=items[j], c=ACOL[it.tipo]||ACOL.casi;
+        l+='<div class="odai"><span class="odat" style="background:'+c[0]+'">'+c[1]+'</span>'+(it.hora?'<b>'+e2(it.hora)+'</b> · ':'')+(it.lugar?'<b>'+e2(it.lugar)+'</b> · ':'')+e2(it.que)
+          +(it.accion?'<div class="d">Acción: '+e2(it.accion)+'</div>':'')+'</div>'; }
+      return {acc:acc, html:tit+l};
+    }
+    var bh=bloque(A.hoy||[], '<span class="chip chH" style="margin-left:0">HOY</span>', 'Hoy sin accidentes ni casi accidentes');
+    var ba=bloque(A.items||[], '<span class="chip chA" style="margin-left:0">AYER'+(A.dia?' '+e2(A.dia):'')+'</span>', 'Ayer sin accidentes ni casi accidentes');
+    cel.className='rcell'+((bh.acc||ba.acc)?' alerta':'');
     cel.innerHTML=cab+'<table style="width:100%;border-collapse:collapse"><tr>'
       +'<td style="width:27%;vertical-align:top;padding:0"><div class="hvv">'+(A.dias_sin==null?'—':A.dias_sin)+'</div><div class="d">días sin accidentes</div>'
       +'<div class="d"><span class="chip chM" style="margin-left:0">MES</span> '+(A.mes||0)+' accidente'+(A.mes==1?'':'s')+'</div></td>'
-      +'<td style="vertical-align:top;padding:0 0 0 8px"><div class="d"><b style="color:#fff;font-size:13px">'+acc+' accidente'+(acc==1?'':'s')+(n-acc?' · '+(n-acc)+' casi accidente'+(n-acc==1?'':'s'):'')+'</b></div>'+lista+'</td></tr></table>';
+      +'<td style="vertical-align:top;padding:0 0 0 8px">'+bh.html+'<div style="margin-top:4px"></div>'+ba.html+'</td></tr></table>';
   }
   function pintarSinVoz(){
     var old=document.getElementById('odSinVoz'); if(old) old.parentNode.removeChild(old);
